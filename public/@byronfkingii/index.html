@@ -29,15 +29,17 @@
     .sub { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 13px; color: var(--muted); margin: 0 0 32px; }
     ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
     a.link {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      display: grid; grid-template-columns: 24px 1fr 24px; align-items: center; gap: 12px;
       padding: 15px 20px; border-radius: 999px; text-decoration: none; color: var(--text);
       background: var(--panel); border: 1px solid var(--line);
       font-weight: 500; font-size: 16px; transition: border-color .15s, transform .15s, color .15s;
     }
-    a.link span { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 12px; color: var(--muted); }
+    /* Platform icon: shows once an SVG is saved at /icons/<name>.svg, invisible until then */
+    a.link .icon { width: 22px; height: 22px; background: currentColor;
+      -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
+    a.link .name { text-align: center; }
     a.link:hover, a.link:focus-visible { border-color: var(--sun); color: var(--sun); transform: translateY(-1px); outline: none; }
     a.link.primary { background: var(--sun); color: #10180f; border-color: var(--sun); }
-    a.link.primary span { color: rgba(16,24,15,.7); }
     a.link.primary:hover, a.link.primary:focus-visible { color: #10180f; filter: brightness(1.06); }
     footer { margin-top: 36px; font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11px; color: rgba(239,231,210,.35); }
   </style>
@@ -48,15 +50,15 @@
     <h1>@byronfkingii</h1>
     <p class="sub">everywhere</p>
     <ul>
-      <li><a class="link primary" href="/">Website <span>home</span></a></li>
-      <li><a class="link" href="https://github.com/byronfkingii" rel="me noopener">GitHub <span>@byronfkingii</span></a></li>
-      <li><a class="link" href="https://www.instagram.com/byronfkingii/" rel="me noopener">Instagram <span>@byronfkingii</span></a></li>
-      <li><a class="link" href="https://x.com/byronfkingii" rel="me noopener">X <span>@byronfkingii</span></a></li>
-      <li><a class="link" href="https://bsky.app/profile/byronfkingii.bsky.social" rel="me noopener">Bluesky <span>@byronfkingii</span></a></li>
-      <li><a class="link" href="https://www.tiktok.com/@byronfkingii" rel="me noopener">TikTok <span>@byronfkingii</span></a></li>
-      <li><a class="link" href="https://www.threads.com/@byronfkingii" rel="me noopener">Threads <span>@byronfkingii</span></a></li>
-      <li><a class="link" href="https://www.youtube.com/@byronfkingii" rel="me noopener">YouTube <span>@byronfkingii</span></a></li>
-      <li><a class="link" href="https://www.reddit.com/user/byronfkingii/" rel="me noopener">Reddit <span>u/byronfkingii</span></a></li>
+      <li><a class="link primary" href="/"><span class="icon" style="--icon: url(/icons/home.svg)" aria-hidden="true"></span><span class="name">Website</span><span aria-hidden="true"></span></a></li>
+      <li><a class="link" href="https://github.com/byronfkingii" rel="me noopener"><span class="icon" style="--icon: url(/icons/github.svg)" aria-hidden="true"></span><span class="name">GitHub</span><span aria-hidden="true"></span></a></li>
+      <li><a class="link" href="https://www.instagram.com/byronfkingii/" rel="me noopener"><span class="icon" style="--icon: url(/icons/instagram.svg)" aria-hidden="true"></span><span class="name">Instagram</span><span aria-hidden="true"></span></a></li>
+      <li><a class="link" href="https://x.com/byronfkingii" rel="me noopener"><span class="icon" style="--icon: url(/icons/x.svg)" aria-hidden="true"></span><span class="name">X</span><span aria-hidden="true"></span></a></li>
+      <li><a class="link" href="https://bsky.app/profile/byronfkingii.bsky.social" rel="me noopener"><span class="icon" style="--icon: url(/icons/bluesky.svg)" aria-hidden="true"></span><span class="name">Bluesky</span><span aria-hidden="true"></span></a></li>
+      <li><a class="link" href="https://www.tiktok.com/@byronfkingii" rel="me noopener"><span class="icon" style="--icon: url(/icons/tiktok.svg)" aria-hidden="true"></span><span class="name">TikTok</span><span aria-hidden="true"></span></a></li>
+      <li><a class="link" href="https://www.threads.com/@byronfkingii" rel="me noopener"><span class="icon" style="--icon: url(/icons/threads.svg)" aria-hidden="true"></span><span class="name">Threads</span><span aria-hidden="true"></span></a></li>
+      <li><a class="link" href="https://www.youtube.com/@byronfkingii" rel="me noopener"><span class="icon" style="--icon: url(/icons/youtube.svg)" aria-hidden="true"></span><span class="name">YouTube</span><span aria-hidden="true"></span></a></li>
+      <li><a class="link" href="https://www.reddit.com/user/byronfkingii/" rel="me noopener"><span class="icon" style="--icon: url(/icons/reddit.svg)" aria-hidden="true"></span><span class="name">Reddit</span><span aria-hidden="true"></span></a></li>
     </ul>
   </main>
 </body>
