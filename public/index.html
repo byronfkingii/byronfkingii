@@ -264,6 +264,7 @@
       <li><a href="https://www.threads.com/@byronfkingii" target="_blank" rel="me noopener">Threads</a></li>
       <li><a href="https://x.com/byronfkingii" target="_blank" rel="me noopener">X</a></li>
       <li><a href="https://bsky.app/profile/byronfkingii.bsky.social" target="_blank" rel="me noopener">Bluesky</a></li>
+      <li><a href="https://discord.com/app" data-copy="byronfkingii" target="_blank" rel="me noopener" title="Copy my Discord username">Discord</a></li>
       <li><a href="https://www.reddit.com/user/byronfkingii/" target="_blank" rel="me noopener">Reddit</a></li>
       <li><a href="https://github.com/byronfkingii" target="_blank" rel="me noopener">GitHub</a></li>
     </ul>
@@ -674,7 +675,18 @@
       });
       update();
     }).catch(() => {});
-    setInterval(update, 30000);  // Earth turns 0.125° every 30 s
+    setInterval(update, 30000);
+
+    // Discord has no public profile link by username: copy it instead.
+    for (const a of document.querySelectorAll("a[data-copy]")) {
+      a.addEventListener("click", async e => {
+        e.preventDefault();
+        const was = a.textContent;
+        try { await navigator.clipboard.writeText(a.dataset.copy); a.textContent = "Copied: " + a.dataset.copy; }
+        catch { a.textContent = a.dataset.copy; }
+        setTimeout(() => { a.textContent = was; }, 2600);
+      });
+    }  // Earth turns 0.125° every 30 s
   </script>
 </body>
 </html>

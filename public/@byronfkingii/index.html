@@ -58,9 +58,22 @@
       <li><a class="link" href="https://www.threads.com/@byronfkingii" rel="me noopener"><span class="icon" style="--icon: url(/icons/threads.svg)" aria-hidden="true"></span><span class="name">Threads</span><span aria-hidden="true"></span></a></li>
       <li><a class="link" href="https://x.com/byronfkingii" rel="me noopener"><span class="icon" style="--icon: url(/icons/x.svg)" aria-hidden="true"></span><span class="name">X</span><span aria-hidden="true"></span></a></li>
       <li><a class="link" href="https://bsky.app/profile/byronfkingii.bsky.social" rel="me noopener"><span class="icon" style="--icon: url(/icons/bluesky.svg)" aria-hidden="true"></span><span class="name">Bluesky</span><span aria-hidden="true"></span></a></li>
+      <li><a class="link" href="https://discord.com/app" data-copy="byronfkingii" rel="me noopener" title="Copy my Discord username"><span class="icon" style="--icon: url(/icons/discord.svg)" aria-hidden="true"></span><span class="name">Discord</span><span aria-hidden="true"></span></a></li>
       <li><a class="link" href="https://www.reddit.com/user/byronfkingii/" rel="me noopener"><span class="icon" style="--icon: url(/icons/reddit.svg)" aria-hidden="true"></span><span class="name">Reddit</span><span aria-hidden="true"></span></a></li>
       <li><a class="link" href="https://github.com/byronfkingii" rel="me noopener"><span class="icon" style="--icon: url(/icons/github.svg)" aria-hidden="true"></span><span class="name">GitHub</span><span aria-hidden="true"></span></a></li>
     </ul>
   </main>
+  <script>
+    // Discord has no public profile link by username, so the button copies it to paste into "Add Friend".
+    for (const a of document.querySelectorAll("a[data-copy]")) {
+      a.addEventListener("click", async e => {
+        e.preventDefault();
+        const name = a.querySelector(".name"), was = name.textContent;
+        try { await navigator.clipboard.writeText(a.dataset.copy); name.textContent = "Username copied: " + a.dataset.copy; }
+        catch { name.textContent = "Discord: " + a.dataset.copy; }
+        setTimeout(() => { name.textContent = was; }, 2600);
+      });
+    }
+  </script>
 </body>
 </html>
