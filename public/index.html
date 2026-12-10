@@ -477,14 +477,25 @@
       setStarScale();
       ctx.clearRect(0, 0, W, H);
       if (stars) {
+        // Each star is a point of light, not a disc: a tiny bright core with a soft falloff,
+        // its brightness set by its real magnitude. The sunlit Earth sets the "exposure", so only
+        // the brighter stars show, and faintly (from L4 Earth always looks about three-quarters lit).
+        ctx.globalCompositeOperation = "lighter";
         for (const st of stars) {
+          if (st.i < 0.04) continue;
           const p = project(state.toEarthEq(st.eq));
-          if (!p || p[0] < -2 || p[0] > W + 2 || p[1] < -2 || p[1] > H + 2) continue;
-          if (Math.hypot(p[0] - cx, p[1] - cy) < R + 1) continue;
-          const a = Math.max(0.12, Math.min(1, 1.15 - st.mag * 0.17));
-          ctx.fillStyle = `rgba(${st.c[0] | 0},${st.c[1] | 0},${st.c[2] | 0},${a})`;
-          ctx.beginPath(); ctx.arc(p[0], p[1], Math.max(0.5, 2.1 - st.mag * 0.28), 0, 2 * Math.PI); ctx.fill();
+          if (!p || p[0] < -8 || p[0] > W + 8 || p[1] < -8 || p[1] > H + 8) continue;
+          if (Math.hypot(p[0] - cx, p[1] - cy) < R + 2) continue;
+          const [r, g, b] = st.c, rad = 1.1 + 2.6 * Math.sqrt(st.i);
+          const grad = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], rad);
+          grad.addColorStop(0, `rgba(${r},${g},${b},${Math.min(1, st.i * 1.4)})`);
+          grad.addColorStop(0.2, `rgba(${r},${g},${b},${st.i * 0.45})`);
+          grad.addColorStop(0.55, `rgba(${r},${g},${b},${st.i * 0.08})`);
+          grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
+          ctx.fillStyle = grad;
+          ctx.fillRect(p[0] - rad, p[1] - rad, rad * 2, rad * 2);
         }
+        ctx.globalCompositeOperation = "source-over";
       }
       if (dayTex && nightTex && paintedR > 0) ctx.drawImage(globe, cx - R, cy - R, R * 2, R * 2);
       else { ctx.fillStyle = "#0b2a55"; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI); ctx.fill(); }
@@ -509,7 +520,8 @@
     fetch("/data/stars.json").then(r => r.json()).then(list => {
       stars = list.map(([ra, dec, mag, bv]) => {
         const a = ra * RAD, d = dec * RAD;
-        return { eq: [Math.cos(d) * Math.cos(a), Math.cos(d) * Math.sin(a), Math.sin(d)], mag, c: bvColor(bv) };
+        const c = bvColor(bv).map(v => Math.round(v * 0.6 + 255 * 0.4));   // real star colours are pale tints
+        return { eq: [Math.cos(d) * Math.cos(a), Math.cos(d) * Math.sin(a), Math.sin(d)], c, i: Math.min(1, Math.pow(10, -0.4 * (mag - 2))) };
       });
       update();
     }).catch(() => {});
