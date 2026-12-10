@@ -4,101 +4,315 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Byron King</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
   <style>
-    html, body { margin: 0; height: 100%; background: #000; color: #fff; overflow: hidden; }
-    body { font-family: system-ui, sans-serif; }
-    canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
-    main { position: relative; z-index: 1; height: 100%; display: grid; place-items: center;
-           text-align: center; padding: 2rem; box-sizing: border-box; pointer-events: none; }
-    h1 { margin: 0 0 .5rem; font-size: clamp(2rem, 6vw, 3.5rem); letter-spacing: .02em;
-         text-shadow: 0 2px 24px rgba(0,0,0,.9); }
-    p { margin: 0; opacity: .8; text-shadow: 0 2px 16px rgba(0,0,0,.9); }
+    :root {
+      --black: #000;
+      --charcoal: #111214;
+      --panel: #17181b;
+      --line: rgba(255,255,255,0.08);
+      --text: #ece9e2;
+      --muted: #9a978f;
+      --accent: #ece9e2;
+      --kitchen: #f08a3c;
+      --maps: #5cc184;
+      --projects: #5b9cf0;
+      --notes: #c7a6f2;
+      --serif: "IBM Plex Serif", Georgia, serif;
+      --sans: "IBM Plex Sans", system-ui, sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: var(--black); color: var(--text); }
+    body { font-family: var(--sans); font-size: 17px; line-height: 1.6; }
+
+    /* Tab bar */
+    header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+      padding: 0 16px; height: 60px;
+      background: rgba(0,0,0,0.7); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { font-family: var(--mono); font-size: 13px; letter-spacing: .08em; color: var(--muted); white-space: nowrap; }
+    [role="tablist"] { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+    [role="tablist"]::-webkit-scrollbar { display: none; }
+    [role="tab"] {
+      appearance: none; background: none; border: 0; cursor: pointer;
+      font: 500 14px var(--sans); color: var(--muted);
+      padding: 18px 14px 16px; border-bottom: 2px solid transparent;
+      white-space: nowrap; transition: color .15s, border-color .15s;
+    }
+    [role="tab"]:hover { color: var(--text); }
+    [role="tab"][aria-selected="true"] { color: var(--text); border-bottom-color: var(--tab-color, var(--text)); }
+    [role="tab"]:focus-visible { outline: 2px solid var(--tab-color, var(--text)); outline-offset: -4px; }
+    [data-tab="kitchen"] { --tab-color: var(--kitchen); }
+    [data-tab="maps"] { --tab-color: var(--maps); }
+    [data-tab="projects"] { --tab-color: var(--projects); }
+    [data-tab="notes"] { --tab-color: var(--notes); }
+
+    /* Home */
+    #globe { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+    #home { position: relative; z-index: 1; min-height: 100vh; display: grid; place-items: center;
+            text-align: center; padding: 2rem 16px; pointer-events: none; }
+    #home h1 { font-family: var(--serif); font-weight: 600; margin: 0 0 .4rem;
+               font-size: clamp(2.2rem, 7vw, 4rem); text-shadow: 0 2px 24px rgba(0,0,0,.9); }
+    #home p { margin: 0; font-family: var(--mono); font-size: 14px; color: #cfcbc2;
+              letter-spacing: .04em; text-shadow: 0 2px 16px rgba(0,0,0,.9); }
+
+    /* Section pages */
+    .page { display: none; min-height: 100vh; background: var(--charcoal);
+            background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+            background-size: 48px 48px; background-position: -1px -1px; }
+    .page.active { display: block; }
+    #home.page { background: none; }
+    #home.page.active { display: grid; }
+    .wrap { max-width: 860px; margin: 0 auto; padding: 108px 16px 80px; }
+    .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--sec); margin: 0 0 .5rem; }
+    h2 { font-family: var(--serif); font-weight: 600; font-size: clamp(1.9rem, 5vw, 2.6rem); line-height: 1.15; margin: 0 0 .75rem; }
+    h3 { font-family: var(--serif); font-weight: 600; font-size: 1.35rem; margin: 0 0 .25rem; }
+    .lede { color: var(--muted); max-width: 60ch; margin: 0 0 2.5rem; }
+    #kitchen { --sec: var(--kitchen); }
+    #maps { --sec: var(--maps); }
+    #projects { --sec: var(--projects); }
+    #notes { --sec: var(--notes); }
+
+    .card { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--sec);
+            border-radius: 6px; padding: 24px; margin-bottom: 20px; }
+    .meta { font-family: var(--mono); font-size: 13px; color: var(--muted); margin: 0 0 1.25rem; }
+    .card p { margin: .5rem 0 0; }
+
+    /* Recipe layout */
+    .ratios { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 14px; margin: 0 0 1.5rem; }
+    .ratios td { padding: 6px 0; border-bottom: 1px solid var(--line); }
+    .ratios td:last-child { text-align: right; color: var(--sec); }
+    .step { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 14px 0; border-top: 1px solid var(--line); }
+    .step .do { margin: 0; }
+    .step .why { margin: 0; font-size: 15px; color: var(--muted); padding-left: 14px; border-left: 2px solid var(--sec); }
+    .step .why b { display: block; font-family: var(--mono); font-weight: 500; font-size: 11px; letter-spacing: .12em;
+                   text-transform: uppercase; color: var(--sec); }
+    .scale { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 13px; color: var(--muted); margin: 0 0 1rem; }
+    .scale button { font: 500 13px var(--mono); color: var(--text); background: transparent; border: 1px solid var(--line);
+                    border-radius: 4px; padding: 4px 10px; cursor: pointer; }
+    .scale button[aria-pressed="true"] { border-color: var(--sec); color: var(--sec); }
+
+    .empty { font-family: var(--mono); font-size: 14px; color: var(--muted); border: 1px dashed rgba(255,255,255,.18);
+             border-radius: 6px; padding: 28px 24px; }
+
+    @media (max-width: 640px) {
+      .brand { display: none; }
+      header { justify-content: center; }
+      [role="tab"] { padding: 18px 10px 16px; }
+      .step { grid-template-columns: 1fr; gap: 10px; }
+    }
   </style>
 </head>
 <body>
-  <canvas id="globe"></canvas>
-  <main>
+  <header>
+    <span class="brand">BYRON KING</span>
+    <nav role="tablist" aria-label="Sections">
+      <button role="tab" id="tab-home" data-tab="home" aria-controls="home">Home</button>
+      <button role="tab" id="tab-kitchen" data-tab="kitchen" aria-controls="kitchen">Kitchen</button>
+      <button role="tab" id="tab-maps" data-tab="maps" aria-controls="maps">Maps</button>
+      <button role="tab" id="tab-projects" data-tab="projects" aria-controls="projects">Projects</button>
+      <button role="tab" id="tab-notes" data-tab="notes" aria-controls="notes">Notes</button>
+    </nav>
+  </header>
+
+  <canvas id="globe" aria-hidden="true"></canvas>
+
+  <section class="page" id="home" role="tabpanel" aria-labelledby="tab-home">
     <div>
       <h1>Byron King</h1>
-      <p>Welcome. More coming soon.</p>
+      <p>Food · Maps · Systems</p>
     </div>
-  </main>
+  </section>
+
+  <section class="page" id="kitchen" role="tabpanel" aria-labelledby="tab-kitchen">
+    <div class="wrap">
+      <p class="eyebrow">Kitchen</p>
+      <h2>How cooking works</h2>
+      <p class="lede">Recipes written as ratios and reasons. Technique over tradition: why each step does what it does, so it carries over to any cuisine.</p>
+
+      <article class="card">
+        <h3>Quick-pickled red onions</h3>
+        <p class="meta">Refrigerator pickle · ready overnight</p>
+        <div class="scale" role="group" aria-label="Batch size">
+          <span>Batch</span>
+          <button data-scale="1" aria-pressed="true">1×</button>
+          <button data-scale="2" aria-pressed="false">2×</button>
+          <button data-scale="4" aria-pressed="false">4×</button>
+        </div>
+        <table class="ratios">
+          <tr><td>Sliced red onion</td><td data-q="2" data-u="qt"></td></tr>
+          <tr><td>Red wine vinegar</td><td data-q="2" data-u="cups"></td></tr>
+          <tr><td>Water</td><td data-q="2" data-u="cups"></td></tr>
+          <tr><td>Sugar</td><td data-q="4" data-u="tbsp"></td></tr>
+          <tr><td>Salt</td><td data-q="1.25" data-u="tbsp"></td></tr>
+        </table>
+        <div class="step">
+          <p class="do">Warm the vinegar, water, sugar and salt just until the solids dissolve.</p>
+          <p class="why"><b>Why</b>Dissolved salt and sugar spread evenly, so every slice seasons at the same rate.</p>
+        </div>
+        <div class="step">
+          <p class="do">Pour the brine over the onions and weigh them down so they stay under.</p>
+          <p class="why"><b>Why</b>Acid only works where it touches. Exposed slices stay raw and sharp.</p>
+        </div>
+        <div class="step">
+          <p class="do">Refrigerate overnight, stirring once if they float.</p>
+          <p class="why"><b>Why</b>Acid softens the cell walls and tames the sulfur bite, and the red pigment turns bright pink in acid.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="page" id="maps" role="tabpanel" aria-labelledby="tab-maps">
+    <div class="wrap">
+      <p class="eyebrow">Maps</p>
+      <h2>GIS work</h2>
+      <p class="lede">Maps and spatial analysis: where things are, and why they're there.</p>
+      <div class="empty">First map coming soon.</div>
+    </div>
+  </section>
+
+  <section class="page" id="projects" role="tabpanel" aria-labelledby="tab-projects">
+    <div class="wrap">
+      <p class="eyebrow">Projects</p>
+      <h2>Things I'm building</h2>
+      <p class="lede">Games, simulations and tools, built from the ground up.</p>
+      <article class="card">
+        <h3>Voxel open world</h3>
+        <p class="meta">Rust · Bevy · Avian3D</p>
+        <p>A top-down open world with generated terrain, streamed in chunks, with first-person and overhead camera modes.</p>
+      </article>
+      <article class="card">
+        <h3>Creature simulation</h3>
+        <p class="meta">ECS · ontology design</p>
+        <p>A Dwarf Fortress–style simulation where creatures are built from biology: how they breathe, regulate heat, move and reproduce.</p>
+      </article>
+      <article class="card">
+        <h3>Character editor</h3>
+        <p class="meta">TypeScript · Vite · 3D-to-SVG</p>
+        <p>A posable 3D mannequin that turns freely and produces sketch-style line art from any angle.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="page" id="notes" role="tabpanel" aria-labelledby="tab-notes">
+    <div class="wrap">
+      <p class="eyebrow">Notes</p>
+      <h2>Notes</h2>
+      <p class="lede">Shorter thoughts on math, language, philosophy and whatever else I'm reading about.</p>
+      <div class="empty">First note coming soon.</div>
+    </div>
+  </section>
 
   <script src="/vendor/d3.min.js"></script>
   <script src="/vendor/topojson-client.min.js"></script>
   <script>
+    // ----- Tabs -----
+    const tabs = [...document.querySelectorAll('[role="tab"]')];
+    const pages = [...document.querySelectorAll('.page')];
+    let globeOn = false;
+
+    function show(name, focus) {
+      if (!document.getElementById(name)) name = "home";
+      tabs.forEach(t => {
+        const on = t.dataset.tab === name;
+        t.setAttribute("aria-selected", on);
+        t.tabIndex = on ? 0 : -1;
+        if (on && focus) t.focus();
+      });
+      pages.forEach(p => p.classList.toggle("active", p.id === name));
+      globeOn = name === "home";
+      document.getElementById("globe").style.display = globeOn ? "block" : "none";
+      if (location.hash.slice(1) !== name) history.replaceState(null, "", name === "home" ? location.pathname : "#" + name);
+      window.scrollTo(0, 0);
+    }
+    tabs.forEach((t, i) => {
+      t.addEventListener("click", () => show(t.dataset.tab));
+      t.addEventListener("keydown", e => {
+        let j = null;
+        if (e.key === "ArrowRight") j = (i + 1) % tabs.length;
+        if (e.key === "ArrowLeft") j = (i - 1 + tabs.length) % tabs.length;
+        if (e.key === "Home") j = 0;
+        if (e.key === "End") j = tabs.length - 1;
+        if (j !== null) { e.preventDefault(); show(tabs[j].dataset.tab, true); }
+      });
+    });
+    window.addEventListener("hashchange", () => show(location.hash.slice(1)));
+
+    // ----- Recipe scaling -----
+    function fmt(n) { return Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/0+$/, "").replace(/\.$/, ""); }
+    document.querySelectorAll(".card").forEach(card => {
+      const cells = card.querySelectorAll("[data-q]");
+      const btns = card.querySelectorAll("[data-scale]");
+      const apply = k => cells.forEach(c => c.textContent = fmt(c.dataset.q * k) + " " + c.dataset.u);
+      btns.forEach(b => b.addEventListener("click", () => {
+        btns.forEach(x => x.setAttribute("aria-pressed", x === b));
+        apply(+b.dataset.scale);
+      }));
+      if (cells.length) apply(1);
+    });
+
+    // ----- Globe -----
     const canvas = document.getElementById("globe");
     const ctx = canvas.getContext("2d");
     const projection = d3.geoOrthographic().clipAngle(90).rotate([0, -15]);
     const path = d3.geoPath(projection, ctx);
     const graticule = d3.geoGraticule10();
     const sphere = { type: "Sphere" };
-    let land = null;
-    let radius = 0;
+    let land = null, radius = 0;
 
     function resize() {
       const dpr = window.devicePixelRatio || 1;
       const w = window.innerWidth, h = window.innerHeight;
       canvas.width = w * dpr; canvas.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      radius = Math.min(w, h) * 0.42;
-      projection.scale(radius).translate([w / 2, h / 2]);
+      radius = Math.min(w, h) * 0.4;
+      projection.scale(radius).translate([w / 2, h / 2 + 20]);
     }
 
     function draw() {
       const w = window.innerWidth, h = window.innerHeight;
       ctx.clearRect(0, 0, w, h);
       const [cx, cy] = projection.translate();
-
-      // Atmosphere glow
       const glow = ctx.createRadialGradient(cx, cy, radius * 0.95, cx, cy, radius * 1.15);
-      glow.addColorStop(0, "rgba(80,150,255,0.35)");
-      glow.addColorStop(1, "rgba(80,150,255,0)");
-      ctx.fillStyle = glow;
-      ctx.beginPath(); ctx.arc(cx, cy, radius * 1.15, 0, 2 * Math.PI); ctx.fill();
-
-      // Ocean
+      glow.addColorStop(0, "rgba(80,150,255,0.35)"); glow.addColorStop(1, "rgba(80,150,255,0)");
+      ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(cx, cy, radius * 1.15, 0, 2 * Math.PI); ctx.fill();
       const ocean = ctx.createRadialGradient(cx - radius * 0.35, cy - radius * 0.35, radius * 0.1, cx, cy, radius);
-      ocean.addColorStop(0, "#1f4f9a");
-      ocean.addColorStop(1, "#061a3a");
+      ocean.addColorStop(0, "#1f4f9a"); ocean.addColorStop(1, "#061a3a");
       ctx.beginPath(); path(sphere); ctx.fillStyle = ocean; ctx.fill();
-
-      // Grid lines
-      ctx.beginPath(); path(graticule);
-      ctx.strokeStyle = "rgba(255,255,255,0.08)"; ctx.lineWidth = 0.7; ctx.stroke();
-
-      // Land
+      ctx.beginPath(); path(graticule); ctx.strokeStyle = "rgba(255,255,255,0.08)"; ctx.lineWidth = 0.7; ctx.stroke();
       if (land) {
-        ctx.beginPath(); path(land);
-        ctx.fillStyle = "#3f8a4f"; ctx.fill();
+        ctx.beginPath(); path(land); ctx.fillStyle = "#3f8a4f"; ctx.fill();
         ctx.strokeStyle = "rgba(0,0,0,0.25)"; ctx.lineWidth = 0.5; ctx.stroke();
       }
-
-      // Night-side shading
       const shade = ctx.createRadialGradient(cx - radius * 0.4, cy - radius * 0.4, radius * 0.2, cx, cy, radius * 1.05);
-      shade.addColorStop(0, "rgba(0,0,0,0)");
-      shade.addColorStop(1, "rgba(0,0,0,0.6)");
+      shade.addColorStop(0, "rgba(0,0,0,0)"); shade.addColorStop(1, "rgba(0,0,0,0.6)");
       ctx.beginPath(); path(sphere); ctx.fillStyle = shade; ctx.fill();
     }
 
     resize();
     window.addEventListener("resize", () => { resize(); draw(); });
-
-    fetch("/vendor/land-110m.json")
-      .then(r => r.json())
-      .then(world => { land = topojson.feature(world, world.objects.land); })
-      .catch(() => {});
+    fetch("/vendor/land-110m.json").then(r => r.json())
+      .then(world => { land = topojson.feature(world, world.objects.land); draw(); }).catch(() => {});
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let last = performance.now();
     function tick(now) {
-      const dt = now - last; last = now;
-      const r = projection.rotate();
-      projection.rotate([r[0] + dt * 0.006, r[1]]);
-      draw();
+      const dt = Math.min(now - last, 100); last = now;
+      if (globeOn) {
+        if (!reduceMotion) { const r = projection.rotate(); projection.rotate([r[0] + dt * 0.006, r[1]]); }
+        draw();
+      }
       requestAnimationFrame(tick);
     }
-    if (reduceMotion) { draw(); setInterval(draw, 1000); } else requestAnimationFrame(tick);
+
+    show(location.hash.slice(1));
+    requestAnimationFrame(tick);
   </script>
 </body>
 </html>
