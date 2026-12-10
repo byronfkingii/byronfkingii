@@ -505,6 +505,44 @@
       gctx.putImageData(out, 0, 0);
     }
 
+    // ---------- Atmosphere, to true scale ----------
+    // The air that scatters sunlight is ~100 km thick, about 1.5% of Earth's 6,371 km radius,
+    // so the glow is a thin rim. It's blue where the limb is sunlit, reddens near the terminator,
+    // and vanishes on the night side.
+    const ATMO = 100 / 6371;
+    const atmo = document.createElement("canvas");
+    const actx = atmo.getContext("2d");
+    function paintAtmo() {
+      const Ro = 1 + ATMO;
+      const N = Math.max(2, Math.ceil(R * Ro * 2 * dpr * paintScale));
+      atmo.width = N; atmo.height = N;
+      const out = actx.createImageData(N, N), o = out.data;
+      const { sun, f, u, r } = state;
+      const half = N / 2;
+      for (let py = 0; py < N; py++) {
+        const y = (half - py - 0.5) / half * Ro;
+        for (let px = 0; px < N; px++) {
+          const x = (px + 0.5 - half) / half * Ro;
+          const rho = Math.sqrt(x * x + y * y);
+          if (rho > Ro || rho < 1 - 2 * ATMO) continue;
+          // sunlight on the limb point in this direction (and, inside the disc, the surface below)
+          const lx = x / rho, ly = y / rho;
+          const z = rho < 1 ? Math.sqrt(1 - rho * rho) : 0;
+          const sx = lx * Math.min(rho, 1), sy = ly * Math.min(rho, 1);
+          const sl = (sx * r[0] + sy * u[0] + z * f[0]) * sun[0] + (sx * r[1] + sy * u[1] + z * f[1]) * sun[1] + (sx * r[2] + sy * u[2] + z * f[2]) * sun[2];
+          const lit = smooth(-0.12, 0.2, sl);
+          if (lit <= 0) continue;
+          // density: strongest right at the surface edge, thinning out to ~100 km
+          const a = rho >= 1 ? Math.pow(1 - (rho - 1) / ATMO, 2) : Math.pow((rho - (1 - 2 * ATMO)) / (2 * ATMO), 2) * 0.7;
+          const warm = 1 - smooth(0.0, 0.35, sl);           // sunset colours near the terminator
+          const k = (px + py * N) * 4;
+          o[k] = 110 + 145 * warm; o[k + 1] = 170 - 30 * warm; o[k + 2] = 255 - 150 * warm;
+          o[k + 3] = Math.min(255, 255 * a * lit * 0.9);
+        }
+      }
+      actx.putImageData(out, 0, 0);
+    }
+
     // ---------- Background stars ----------
     // Earth is drawn large; the stars behind it sit in their true directions as seen from L4
     // right now, shown through a 60° field of view so the real constellations surround the globe.
@@ -608,6 +646,7 @@
       }
       if (dayTex && nightTex && paintedR > 0) ctx.drawImage(globe, cx - R, cy - R, R * 2, R * 2);
       else { ctx.fillStyle = "#0b2a55"; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI); ctx.fill(); }
+      { const Ra = R * (1 + ATMO); ctx.globalCompositeOperation = "lighter"; ctx.drawImage(atmo, cx - Ra, cy - Ra, Ra * 2, Ra * 2); ctx.globalCompositeOperation = "source-over"; }
     }
 
     let paintedR = 0;
@@ -615,6 +654,7 @@
       state = frame(new Date());
       R = R0 * zoom;
       if (dayTex && nightTex) { paintGlobe(); paintedR = R; }
+      paintAtmo();
       if (globeOn) render();
     }
 
