@@ -68,6 +68,7 @@
                text-shadow: 0 2px 28px rgba(0,0,0,.95), 0 0 2px rgba(0,0,0,.6); }
     #home p { margin: 0; font-family: var(--mono); font-size: 14px; color: var(--sun);
               letter-spacing: .06em; text-shadow: 0 2px 16px rgba(0,0,0,.95); }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     #clock {
       position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 2; text-align: center;
       font-family: var(--mono); font-size: 12px; color: rgba(239,231,210,.6); letter-spacing: .04em;
@@ -149,10 +150,7 @@
   <canvas id="globe" aria-label="Live view of Earth, lit by the Sun as it is right now"></canvas>
 
   <section class="page" id="home" role="tabpanel" aria-labelledby="tab-home">
-    <div>
-      <h1>Byron King</h1>
-      <p>Food · Maps · Systems</p>
-    </div>
+    <h1 class="sr-only">Byron King</h1>
   </section>
   <div id="clock"></div>
 
@@ -235,6 +233,7 @@
     </div>
   </section>
 
+  <script src="/vendor/astronomy.browser.min.js"></script>
   <script>
     // ---------- Tabs ----------
     const tabs = [...document.querySelectorAll('[role="tab"]')];
@@ -321,26 +320,30 @@
       const pole = toEarth([0, 0, 1]);                              // orbit north
       const u = unit(pole.map((p, i) => p - dot(pole, f) * f[i]));  // screen up
       const r = cross(u, f);                                        // screen right
-      return { sun, f, u, r, km: au * 149597870.7 };
+      const toEarthEq = v => eqToEarth(v, gmst);                    // J2000 equatorial -> Earth-fixed
+      const fEq = eclToEq(eclVec(lambda + CAM_OFFSET, CAM_LAT), eps); // camera direction, equatorial
+      return { sun, f, u, r, pole, toEarthEq, fEq, km: au * 149597870.7 };
     }
 
     // ---------- Imagery ----------
     // NASA Blue Marble (land, sea ice and ocean-floor bathymetry) and Black Marble (city lights).
-    function loadTexture(src) {
+    function loadTexture(src, maxW) {
       return new Promise((res, rej) => {
         const img = new Image();
         img.onload = () => {
+          const w = Math.min(img.width, maxW || img.width), h = Math.round(img.height * w / img.width);
           const c = document.createElement("canvas");
-          c.width = img.width; c.height = img.height;
+          c.width = w; c.height = h;
           const x = c.getContext("2d", { willReadFrequently: true });
-          x.drawImage(img, 0, 0);
-          res({ w: img.width, h: img.height, d: x.getImageData(0, 0, img.width, img.height).data });
+          x.imageSmoothingQuality = "high";
+          x.drawImage(img, 0, 0, w, h);
+          res({ w, h, d: x.getImageData(0, 0, w, h).data });
         };
         img.onerror = rej;
         img.src = src;
       });
     }
-    let dayTex = null, nightTex = null;
+    let dayTex = null, nightTex = null, moonTex = null, stars = null;
 
     // ---------- Globe renderer ----------
     const ctx = canvas.getContext("2d");
@@ -353,7 +356,7 @@
       W = window.innerWidth; H = window.innerHeight;
       canvas.width = W * dpr; canvas.height = H * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      R = Math.min(W, H) * 0.38;
+      R = Math.min(Math.min(W, H) * 0.3, (W / 2 - 8) / 1.72);  // leave room for the Moon on narrow screens
       cx = W / 2; cy = H / 2 + 18;
     }
 
@@ -399,23 +402,165 @@
       gctx.putImageData(out, 0, 0);
     }
 
+    // ---------- Moon and planets (Astronomy Engine) ----------
+    const EARTH_R_KM = 6371, MOON_R_KM = 1737.4, AU_KM = 149597870.7;
+    const MOON_ORBIT_SHOWN = 1.45;  // Moon's orbit drawn at 1.45 Earth radii (real: ~60) so it fits on screen
+    const SKY_FOV = 64 * RAD;       // background sky spans 64° across the screen's short side
+    const PLANETS = [
+      ["Mercury", "#c9bfb0", 1.6], ["Venus", "#fff4d6", 2.6], ["Mars", "#ff9a6b", 2.0],
+      ["Jupiter", "#f3e2c0", 2.4], ["Saturn", "#efd9a6", 2.1], ["Uranus", "#bfe8ee", 1.4], ["Neptune", "#9fb8ff", 1.3]
+    ];
+    const moonCanvas = document.createElement("canvas");
+    const mctx = moonCanvas.getContext("2d");
+    let sky = null;  // { moon: {...}, planets: [...] }
+
+    function computeSky(date) {
+      if (!window.Astronomy) return null;
+      const A = window.Astronomy;
+      const v3 = v => [v.x, v.y, v.z];
+      // Moon, geocentric, in km -> Earth-fixed
+      const gm = v3(A.GeoMoon(date)).map(c => c * AU_KM);
+      const m = state.toEarthEq(gm);
+      // Camera position: L4, i.e. Earth + (Earth–Sun distance) toward the camera direction
+      const earth = v3(A.HelioVector(A.Body.Earth, date));
+      const dist = Math.hypot(...earth);
+      const cam = earth.map((c, i) => c + dist * state.fEq[i]);
+      const planets = PLANETS.map(([name, color, size]) => {
+        const p = v3(A.HelioVector(A.Body[name], date));
+        const d = unit(state.toEarthEq(p.map((c, i) => c - cam[i])));
+        return { name, color, size, d };
+      });
+      return { m, planets };
+    }
+
+    function skyToScreen(d) {
+      const z = -dot(d, state.f);              // camera looks from L4 toward Earth (along -f)
+      if (z <= 0.05) return null;
+      const F = (Math.min(W, H) / 2) / Math.tan(SKY_FOV / 2);
+      return [cx + dot(d, state.r) / z * F, cy - dot(d, state.u) / z * F];
+    }
+
+    function bvColor(bv) {
+      // Approximate star colour from B–V index
+      const t = Math.max(-0.4, Math.min(2, bv));
+      if (t < 0.0) return [170, 191, 255];
+      if (t < 0.4) return [202 + t * 60, 216 + t * 50, 255];
+      if (t < 0.8) return [255, 244 - (t - 0.4) * 30, 234 - (t - 0.4) * 120];
+      if (t < 1.4) return [255, 232 - (t - 0.8) * 80, 186 - (t - 0.8) * 140];
+      return [255, 190, 110];
+    }
+
+    function moonLayout() {
+      if (!sky) return null;
+      const m = sky.m, dm = Math.hypot(...m);
+      const k = MOON_ORBIT_SHOWN * R / dm;   // same compression for every direction
+      return {
+        x: cx + dot(m, state.r) * k,
+        y: cy - dot(m, state.u) * k,
+        r: R * MOON_R_KM / EARTH_R_KM,       // Moon's size to scale with Earth
+        front: dot(m, state.f) > 0
+      };
+    }
+
+    function paintMoon() {
+      const L = moonLayout();
+      if (!L || !moonTex) return;
+      const N = Math.max(8, Math.ceil(L.r * 2 * dpr));
+      moonCanvas.width = N; moonCanvas.height = N;
+      const out = mctx.createImageData(N, N), o = out.data;
+      const { sun, f, u, r, pole } = state;
+      // Moon-fixed axes: near side faces Earth, north ≈ orbit north
+      const xm = unit(sky.m.map(c => -c));
+      const zm = unit(pole.map((p, i) => p - dot(pole, xm) * xm[i]));
+      const ym = cross(zm, xm);
+      const half = N / 2, tw = moonTex.w, th = moonTex.h, td = moonTex.d;
+      for (let py = 0; py < N; py++) {
+        const y = (half - py - 0.5) / half;
+        for (let px = 0; px < N; px++) {
+          const x = (px + 0.5 - half) / half;
+          const rr = x * x + y * y;
+          if (rr > 1) continue;
+          const z = Math.sqrt(1 - rr);
+          const P = [x * r[0] + y * u[0] + z * f[0], x * r[1] + y * u[1] + z * f[1], x * r[2] + y * u[2] + z * f[2]];
+          const lon = Math.atan2(dot(P, ym), dot(P, xm)), lat = Math.asin(Math.max(-1, Math.min(1, dot(P, zm))));
+          const ti = ((Math.min(th - 1, (0.5 - lat / Math.PI) * th | 0) * tw) + Math.min(tw - 1, (lon / (2 * Math.PI) + 0.5) * tw | 0)) * 4;
+          const s = dot(P, sun);
+          const light = smooth(-0.02, 0.06, s) * (0.25 + 0.95 * Math.max(0, s)) + 0.015; // faint earthshine
+          const k = (px + py * N) * 4;
+          o[k] = Math.min(255, td[ti] * light); o[k + 1] = Math.min(255, td[ti + 1] * light); o[k + 2] = Math.min(255, td[ti + 2] * light);
+          o[k + 3] = Math.min(255, (1 - rr) * 3000);
+        }
+      }
+      mctx.putImageData(out, 0, 0);
+    }
+
+    function drawSky(L) {
+      if (stars) {
+        for (const st of stars) {
+          const p = skyToScreen(st.d);
+          if (!p || p[0] < -2 || p[0] > W + 2 || p[1] < -2 || p[1] > H + 2) continue;
+          const a = Math.max(0.12, Math.min(1, 1.15 - st.mag * 0.17));
+          const sz = Math.max(0.5, 2.1 - st.mag * 0.28);
+          ctx.fillStyle = `rgba(${st.c[0] | 0},${st.c[1] | 0},${st.c[2] | 0},${a})`;
+          ctx.beginPath(); ctx.arc(p[0], p[1], sz, 0, 2 * Math.PI); ctx.fill();
+        }
+      }
+      if (sky) {
+        ctx.font = "500 11px 'IBM Plex Mono', ui-monospace, monospace";
+        ctx.textBaseline = "middle";
+        for (const pl of sky.planets) {
+          const p = skyToScreen(pl.d);
+          if (!p || p[0] < 0 || p[0] > W || p[1] < 0 || p[1] > H) continue;
+          if (Math.hypot(p[0] - cx, p[1] - cy) < R + 2) continue;            // behind Earth
+          if (L && Math.hypot(p[0] - L.x, p[1] - L.y) < L.r + 2) continue;   // behind the Moon
+          ctx.fillStyle = pl.color;
+          ctx.shadowColor = pl.color; ctx.shadowBlur = 6;
+          ctx.beginPath(); ctx.arc(p[0], p[1], pl.size, 0, 2 * Math.PI); ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = "rgba(239,231,210,0.45)";
+          const tw = ctx.measureText(pl.name).width;
+          const lx = p[0] + pl.size + 6 + tw > W - 8 ? p[0] - pl.size - 6 - tw : p[0] + pl.size + 6;
+          const hitsEarth = Math.hypot(lx + tw / 2 - cx, p[1] - cy) < R + tw / 2;
+          const hitsMoon = L && Math.hypot(lx + tw / 2 - L.x, p[1] - L.y) < L.r + tw / 2;
+          if (!hitsEarth && !hitsMoon) ctx.fillText(pl.name, lx, p[1]);
+        }
+      }
+    }
+
+    function drawMoon(L) {
+      if (moonTex) ctx.drawImage(moonCanvas, L.x - L.r, L.y - L.r, L.r * 2, L.r * 2);
+    }
+
     function render() {
       if (!state) return;
       ctx.clearRect(0, 0, W, H);
+      const L = moonLayout();
+      drawSky(L);
+      if (L && !L.front) drawMoon(L);
       if (dayTex && nightTex) {
         ctx.drawImage(globe, cx - R, cy - R, R * 2, R * 2);
       } else {
         ctx.fillStyle = "#0b2a55"; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI); ctx.fill();
       }
+      if (L && L.front) drawMoon(L);
+    }
+
+    function prepStars() {
+      if (!stars || !state) return;
+      // Stars are fixed on the sky; convert their directions into Earth-fixed coordinates for this moment
+      for (const st of stars) st.d = state.toEarthEq(st.eq);
     }
 
     function update() {
       const now = new Date();
       state = frame(now);
+      sky = computeSky(now);
+      prepStars();
       if (dayTex && nightTex) paintGlobe();
+      paintMoon();
       const [lon, lat] = toLonLat(state.sun);
       const t = now.toISOString().slice(11, 16);
-      clockEl.innerHTML = `<span class="dot"></span>Live · ${t} UTC · seen from Sun–Earth L4, ${(state.km / 1e6).toFixed(1)} million km away · Sun overhead at ${Math.abs(lat).toFixed(1)}°${lat >= 0 ? "N" : "S"}, ${Math.abs(lon).toFixed(1)}°${lon >= 0 ? "E" : "W"}<br><span class="credit">Imagery: NASA Blue Marble &amp; Black Marble</span>`;
+      clockEl.innerHTML = `<span class="dot"></span>Live · ${t} UTC · seen from Sun–Earth L4, ${(state.km / 1e6).toFixed(1)} million km away · Sun overhead at ${Math.abs(lat).toFixed(1)}°${lat >= 0 ? "N" : "S"}, ${Math.abs(lon).toFixed(1)}°${lon >= 0 ? "E" : "W"}<br><span class="credit">Earth: NASA · Stars: Hipparcos · Moon &amp; planets: Astronomy Engine · Moon's distance not to scale</span>`;
       if (globeOn) render();
     }
 
@@ -427,6 +572,14 @@
     Promise.all([loadTexture("/textures/earth-day.jpg"), loadTexture("/textures/earth-night.jpg")])
       .then(([d, n]) => { dayTex = d; nightTex = n; update(); })
       .catch(() => {});
+    loadTexture("/textures/moon.jpg", 400).then(t => { moonTex = t; update(); }).catch(() => {});
+    fetch("/data/stars.json").then(r => r.json()).then(list => {
+      stars = list.map(([ra, dec, mag, bv]) => {
+        const a = ra * RAD, d = dec * RAD;
+        return { eq: [Math.cos(d) * Math.cos(a), Math.cos(d) * Math.sin(a), Math.sin(d)], mag, c: bvColor(bv), d: null };
+      }).sort((a, b) => b.mag - a.mag);
+      update();
+    }).catch(() => {});
     setInterval(update, 30000);  // Earth turns 0.125° every 30 s
   </script>
 </body>
