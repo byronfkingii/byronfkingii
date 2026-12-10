@@ -6,48 +6,54 @@
   <title>Byron King</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
     :root {
-      --black: #000;
-      --charcoal: #111214;
-      --panel: #17181b;
-      --line: rgba(255,255,255,0.08);
-      --text: #ece9e2;
-      --muted: #9a978f;
-      --accent: #ece9e2;
-      --kitchen: #f08a3c;
-      --maps: #5cc184;
-      --projects: #5b9cf0;
-      --notes: #c7a6f2;
-      --serif: "IBM Plex Serif", Georgia, serif;
-      --sans: "IBM Plex Sans", system-ui, sans-serif;
+      --space: #000;
+      --ground: #0e1a14;        /* deep forest */
+      --panel: #15241c;
+      --panel-2: #1b2e23;
+      --line: rgba(233, 222, 190, 0.10);
+      --text: #efe7d2;          /* warm cream */
+      --muted: #a9b39f;
+      --sun: #f2b544;           /* solar gold */
+      --kitchen: #e2774a;       /* terracotta */
+      --maps: #8cc46b;          /* leaf */
+      --projects: #5fc2b5;      /* verdigris */
+      --notes: #e3c46b;         /* honey */
+      --serif: "Fraunces", Georgia, serif;
+      --sans: "Work Sans", system-ui, sans-serif;
       --mono: "IBM Plex Mono", ui-monospace, monospace;
     }
     * { box-sizing: border-box; }
-    html, body { margin: 0; min-height: 100%; background: var(--black); color: var(--text); }
-    body { font-family: var(--sans); font-size: 17px; line-height: 1.6; }
+    html, body { margin: 0; min-height: 100%; background: var(--space); color: var(--text); }
+    body { font-family: var(--sans); font-size: 17px; line-height: 1.65; }
 
     /* Tab bar */
     header {
       position: fixed; top: 0; left: 0; right: 0; z-index: 10;
       display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-      padding: 0 16px; height: 60px;
-      background: rgba(0,0,0,0.7); backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--line);
+      padding: 10px 16px;
+      background: linear-gradient(rgba(0,0,0,0.85), rgba(0,0,0,0.55));
+      backdrop-filter: blur(8px);
     }
-    .brand { font-family: var(--mono); font-size: 13px; letter-spacing: .08em; color: var(--muted); white-space: nowrap; }
-    [role="tablist"] { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+    .brand { display: flex; align-items: center; gap: 10px; font-family: var(--serif); font-size: 18px; color: var(--text); white-space: nowrap; }
+    .brand svg { width: 22px; height: 22px; }
+    [role="tablist"] {
+      display: flex; gap: 4px; padding: 4px; border-radius: 999px;
+      background: rgba(239, 231, 210, 0.06); border: 1px solid var(--line);
+      overflow-x: auto; scrollbar-width: none; max-width: 100%;
+    }
     [role="tablist"]::-webkit-scrollbar { display: none; }
     [role="tab"] {
-      appearance: none; background: none; border: 0; cursor: pointer;
-      font: 500 14px var(--sans); color: var(--muted);
-      padding: 18px 14px 16px; border-bottom: 2px solid transparent;
-      white-space: nowrap; transition: color .15s, border-color .15s;
+      appearance: none; border: 0; cursor: pointer; border-radius: 999px;
+      font: 500 14px var(--sans); color: var(--muted); background: transparent;
+      padding: 7px 16px; white-space: nowrap; transition: color .2s, background .2s;
     }
     [role="tab"]:hover { color: var(--text); }
-    [role="tab"][aria-selected="true"] { color: var(--text); border-bottom-color: var(--tab-color, var(--text)); }
-    [role="tab"]:focus-visible { outline: 2px solid var(--tab-color, var(--text)); outline-offset: -4px; }
+    [role="tab"][aria-selected="true"] { color: #10180f; background: var(--tab-color, var(--sun)); }
+    [role="tab"]:focus-visible { outline: 2px solid var(--tab-color, var(--sun)); outline-offset: 2px; }
+    [data-tab="home"] { --tab-color: var(--sun); }
     [data-tab="kitchen"] { --tab-color: var(--kitchen); }
     [data-tab="maps"] { --tab-color: var(--maps); }
     [data-tab="projects"] { --tab-color: var(--projects); }
@@ -55,63 +61,81 @@
 
     /* Home */
     #globe { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
-    #home { position: relative; z-index: 1; min-height: 100vh; display: grid; place-items: center;
+    #home { position: relative; z-index: 1; min-height: 100vh; place-items: center;
             text-align: center; padding: 2rem 16px; pointer-events: none; }
-    #home h1 { font-family: var(--serif); font-weight: 600; margin: 0 0 .4rem;
-               font-size: clamp(2.2rem, 7vw, 4rem); text-shadow: 0 2px 24px rgba(0,0,0,.9); }
-    #home p { margin: 0; font-family: var(--mono); font-size: 14px; color: #cfcbc2;
-              letter-spacing: .04em; text-shadow: 0 2px 16px rgba(0,0,0,.9); }
+    #home h1 { font-family: var(--serif); font-weight: 600; margin: 0 0 .3rem;
+               font-size: clamp(2.4rem, 7.5vw, 4.4rem); letter-spacing: -.01em;
+               text-shadow: 0 2px 28px rgba(0,0,0,.95), 0 0 2px rgba(0,0,0,.6); }
+    #home p { margin: 0; font-family: var(--mono); font-size: 14px; color: var(--sun);
+              letter-spacing: .06em; text-shadow: 0 2px 16px rgba(0,0,0,.95); }
+    #clock {
+      position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 2; text-align: center;
+      font-family: var(--mono); font-size: 12px; color: rgba(239,231,210,.6); letter-spacing: .04em;
+    }
+    #clock .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--sun);
+                  margin-right: 8px; vertical-align: 1px; box-shadow: 0 0 8px var(--sun); }
 
     /* Section pages */
-    .page { display: none; min-height: 100vh; background: var(--charcoal);
-            background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
-            background-size: 48px 48px; background-position: -1px -1px; }
+    .page { display: none; min-height: 100vh; position: relative; z-index: 1;
+            background:
+              radial-gradient(1200px 600px at 85% -10%, rgba(242,181,68,0.16), transparent 60%),
+              radial-gradient(900px 500px at -10% 110%, rgba(140,196,107,0.10), transparent 60%),
+              var(--ground); }
     .page.active { display: block; }
     #home.page { background: none; }
     #home.page.active { display: grid; }
-    .wrap { max-width: 860px; margin: 0 auto; padding: 108px 16px 80px; }
-    .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--sec); margin: 0 0 .5rem; }
-    h2 { font-family: var(--serif); font-weight: 600; font-size: clamp(1.9rem, 5vw, 2.6rem); line-height: 1.15; margin: 0 0 .75rem; }
-    h3 { font-family: var(--serif); font-weight: 600; font-size: 1.35rem; margin: 0 0 .25rem; }
-    .lede { color: var(--muted); max-width: 60ch; margin: 0 0 2.5rem; }
+    .wrap { max-width: 880px; margin: 0 auto; padding: 116px 16px 96px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 12px;
+               letter-spacing: .14em; text-transform: uppercase; color: var(--sec); margin: 0 0 .6rem; }
+    .eyebrow::before { content: ""; width: 18px; height: 2px; border-radius: 2px; background: var(--sec); }
+    h2 { font-family: var(--serif); font-weight: 600; font-size: clamp(2rem, 5.5vw, 2.9rem); line-height: 1.1; margin: 0 0 .8rem; }
+    h3 { font-family: var(--serif); font-weight: 600; font-size: 1.4rem; line-height: 1.25; margin: 0 0 .25rem; }
+    .lede { color: var(--muted); max-width: 60ch; margin: 0 0 2.5rem; font-size: 18px; }
     #kitchen { --sec: var(--kitchen); }
     #maps { --sec: var(--maps); }
     #projects { --sec: var(--projects); }
     #notes { --sec: var(--notes); }
 
-    .card { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--sec);
-            border-radius: 6px; padding: 24px; margin-bottom: 20px; }
-    .meta { font-family: var(--mono); font-size: 13px; color: var(--muted); margin: 0 0 1.25rem; }
+    .card { background: linear-gradient(160deg, var(--panel-2), var(--panel)); border: 1px solid var(--line);
+            border-radius: 22px; padding: 28px; margin-bottom: 20px; position: relative; overflow: hidden; }
+    .card::after { content: ""; position: absolute; top: -60px; right: -60px; width: 160px; height: 160px; border-radius: 50%;
+                   background: radial-gradient(circle, color-mix(in srgb, var(--sec) 22%, transparent), transparent 70%); pointer-events: none; }
+    .meta { font-family: var(--mono); font-size: 13px; color: var(--sec); margin: 0 0 1.25rem; }
     .card p { margin: .5rem 0 0; }
 
     /* Recipe layout */
     .ratios { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 14px; margin: 0 0 1.5rem; }
-    .ratios td { padding: 6px 0; border-bottom: 1px solid var(--line); }
+    .ratios td { padding: 8px 0; border-bottom: 1px dashed var(--line); }
     .ratios td:last-child { text-align: right; color: var(--sec); }
-    .step { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 14px 0; border-top: 1px solid var(--line); }
+    .step { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 16px 0; border-top: 1px solid var(--line); }
     .step .do { margin: 0; }
-    .step .why { margin: 0; font-size: 15px; color: var(--muted); padding-left: 14px; border-left: 2px solid var(--sec); }
+    .step .why { margin: 0; font-size: 15px; color: var(--muted); background: rgba(0,0,0,.18);
+                 border-radius: 14px; padding: 10px 14px; }
     .step .why b { display: block; font-family: var(--mono); font-weight: 500; font-size: 11px; letter-spacing: .12em;
                    text-transform: uppercase; color: var(--sec); }
-    .scale { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 13px; color: var(--muted); margin: 0 0 1rem; }
+    .scale { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 13px; color: var(--muted); margin: 0 0 1rem; }
     .scale button { font: 500 13px var(--mono); color: var(--text); background: transparent; border: 1px solid var(--line);
-                    border-radius: 4px; padding: 4px 10px; cursor: pointer; }
-    .scale button[aria-pressed="true"] { border-color: var(--sec); color: var(--sec); }
+                    border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+    .scale button[aria-pressed="true"] { background: var(--sec); border-color: var(--sec); color: #10180f; }
 
-    .empty { font-family: var(--mono); font-size: 14px; color: var(--muted); border: 1px dashed rgba(255,255,255,.18);
-             border-radius: 6px; padding: 28px 24px; }
+    .empty { font-family: var(--mono); font-size: 14px; color: var(--muted); border: 1px dashed rgba(239,231,210,.2);
+             border-radius: 22px; padding: 28px 24px; }
 
-    @media (max-width: 640px) {
+    @media (max-width: 680px) {
       .brand { display: none; }
       header { justify-content: center; }
-      [role="tab"] { padding: 18px 10px 16px; }
+      [role="tab"] { padding: 7px 12px; }
       .step { grid-template-columns: 1fr; gap: 10px; }
+      .card { padding: 22px; }
     }
   </style>
 </head>
 <body>
   <header>
-    <span class="brand">BYRON KING</span>
+    <span class="brand">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="#f2b544"/><g stroke="#f2b544" stroke-width="1.6" stroke-linecap="round"><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></g></svg>
+      Byron King
+    </span>
     <nav role="tablist" aria-label="Sections">
       <button role="tab" id="tab-home" data-tab="home" aria-controls="home">Home</button>
       <button role="tab" id="tab-kitchen" data-tab="kitchen" aria-controls="kitchen">Kitchen</button>
@@ -121,7 +145,7 @@
     </nav>
   </header>
 
-  <canvas id="globe" aria-hidden="true"></canvas>
+  <canvas id="globe" aria-label="Live view of Earth, lit by the Sun as it is right now"></canvas>
 
   <section class="page" id="home" role="tabpanel" aria-labelledby="tab-home">
     <div>
@@ -129,6 +153,7 @@
       <p>Food · Maps · Systems</p>
     </div>
   </section>
+  <div id="clock"></div>
 
   <section class="page" id="kitchen" role="tabpanel" aria-labelledby="tab-kitchen">
     <div class="wrap">
@@ -212,13 +237,14 @@
   <script src="/vendor/d3.min.js"></script>
   <script src="/vendor/topojson-client.min.js"></script>
   <script>
-    // ----- Tabs -----
+    // ---------- Tabs ----------
     const tabs = [...document.querySelectorAll('[role="tab"]')];
     const pages = [...document.querySelectorAll('.page')];
+    const clockEl = document.getElementById("clock");
     let globeOn = false;
 
     function show(name, focus) {
-      if (!document.getElementById(name)) name = "home";
+      if (!document.getElementById(name) || !tabs.some(t => t.dataset.tab === name)) name = "home";
       tabs.forEach(t => {
         const on = t.dataset.tab === name;
         t.setAttribute("aria-selected", on);
@@ -227,9 +253,11 @@
       });
       pages.forEach(p => p.classList.toggle("active", p.id === name));
       globeOn = name === "home";
-      document.getElementById("globe").style.display = globeOn ? "block" : "none";
+      canvas.style.display = globeOn ? "block" : "none";
+      clockEl.style.display = globeOn ? "block" : "none";
       if (location.hash.slice(1) !== name) history.replaceState(null, "", name === "home" ? location.pathname : "#" + name);
       window.scrollTo(0, 0);
+      if (globeOn) draw();
     }
     tabs.forEach((t, i) => {
       t.addEventListener("click", () => show(t.dataset.tab));
@@ -244,7 +272,7 @@
     });
     window.addEventListener("hashchange", () => show(location.hash.slice(1)));
 
-    // ----- Recipe scaling -----
+    // ---------- Recipe scaling ----------
     function fmt(n) { return Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/0+$/, "").replace(/\.$/, ""); }
     document.querySelectorAll(".card").forEach(card => {
       const cells = card.querySelectorAll("[data-q]");
@@ -257,62 +285,138 @@
       if (cells.length) apply(1);
     });
 
-    // ----- Globe -----
+    // ---------- Astronomy (low-precision, good to ~0.01°) ----------
+    const RAD = Math.PI / 180, DEG = 180 / Math.PI;
+    const norm = a => ((a % 360) + 360) % 360;
+
+    function astro(date) {
+      const n = date.getTime() / 86400000 + 2440587.5 - 2451545.0;   // days since J2000
+      const L = norm(280.460 + 0.9856474 * n);                         // mean longitude of Sun
+      const g = norm(357.528 + 0.9856003 * n) * RAD;                   // mean anomaly
+      const lambda = (L + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) * RAD; // ecliptic longitude
+      const eps = (23.439 - 0.0000004 * n) * RAD;                      // axial tilt (obliquity)
+      const gmst = norm(280.46061837 + 360.98564736629 * n);           // Earth's rotation angle
+      return { lambda, eps, gmst };
+    }
+
+    // Equatorial (inertial) unit vector -> Earth-fixed [lon, lat] in degrees
+    function toGeo(v, gmst) {
+      const ra = Math.atan2(v[1], v[0]) * DEG;
+      const dec = Math.asin(Math.max(-1, Math.min(1, v[2]))) * DEG;
+      return [((ra - gmst + 540) % 360) - 180, dec];
+    }
+    // Ecliptic unit vector -> equatorial
+    function eclToEq(v, eps) {
+      return [v[0], v[1] * Math.cos(eps) - v[2] * Math.sin(eps), v[1] * Math.sin(eps) + v[2] * Math.cos(eps)];
+    }
+    function eclVec(lonRad, latRad) {
+      return [Math.cos(latRad) * Math.cos(lonRad), Math.cos(latRad) * Math.sin(lonRad), Math.sin(latRad)];
+    }
+
+    // The camera sits in space 50° around Earth's orbit from the Sun direction (so day, night and the
+    // terminator are all in view) and 12° above the plane of the orbit. Ecliptic north points up,
+    // so Earth's axis shows its real 23.4° tilt toward or away from the Sun for today's date.
+    const CAM_OFFSET = -50 * RAD, CAM_LAT = 12 * RAD;
+
+    // ---------- Globe ----------
     const canvas = document.getElementById("globe");
     const ctx = canvas.getContext("2d");
-    const projection = d3.geoOrthographic().clipAngle(90).rotate([0, -15]);
+    const projection = d3.geoOrthographic().clipAngle(90);
     const path = d3.geoPath(projection, ctx);
     const graticule = d3.geoGraticule10();
     const sphere = { type: "Sphere" };
-    let land = null, radius = 0;
+    const iceCaps = [
+      d3.geoCircle().center([0, -90]).radius(27)(),   // Antarctica
+      d3.geoCircle().center([0, 90]).radius(11)(),    // high Arctic islands
+      d3.geoCircle().center([-42, 73]).radius(9)()    // Greenland ice sheet
+    ];
+    let land = null, radius = 0, state = null;
 
     function resize() {
       const dpr = window.devicePixelRatio || 1;
       const w = window.innerWidth, h = window.innerHeight;
       canvas.width = w * dpr; canvas.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      radius = Math.min(w, h) * 0.4;
-      projection.scale(radius).translate([w / 2, h / 2 + 20]);
+      radius = Math.min(w, h) * 0.38;
+      projection.scale(radius).translate([w / 2, h / 2 + 18]);
+    }
+
+    function orient(date) {
+      const { lambda, eps, gmst } = astro(date);
+      const sunEq = eclToEq(eclVec(lambda, 0), eps);
+      const camEq = eclToEq(eclVec(lambda + CAM_OFFSET, CAM_LAT), eps);
+      const eclPoleEq = eclToEq([0, 0, 1], eps);
+      const sun = toGeo(sunEq, gmst);          // subsolar point
+      const cam = toGeo(camEq, gmst);          // point on Earth facing the camera
+      const pole = toGeo(eclPoleEq, gmst);     // ecliptic north, in Earth-fixed coords
+
+      // Roll the view so ecliptic north is straight up on screen.
+      projection.rotate([-cam[0], -cam[1], 0]);
+      const c = projection.translate();
+      const p = projection(pole);
+      const roll = Math.atan2(p[0] - c[0], c[1] - p[1]) * DEG;
+      projection.rotate([-cam[0], -cam[1], roll]);
+      return { sun, antisun: [((sun[0] + 360) % 360) - 180, -sun[1]], eps: eps * DEG };
     }
 
     function draw() {
+      if (!state) return;
       const w = window.innerWidth, h = window.innerHeight;
       ctx.clearRect(0, 0, w, h);
       const [cx, cy] = projection.translate();
-      const glow = ctx.createRadialGradient(cx, cy, radius * 0.95, cx, cy, radius * 1.15);
-      glow.addColorStop(0, "rgba(80,150,255,0.35)"); glow.addColorStop(1, "rgba(80,150,255,0)");
-      ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(cx, cy, radius * 1.15, 0, 2 * Math.PI); ctx.fill();
-      const ocean = ctx.createRadialGradient(cx - radius * 0.35, cy - radius * 0.35, radius * 0.1, cx, cy, radius);
-      ocean.addColorStop(0, "#1f4f9a"); ocean.addColorStop(1, "#061a3a");
-      ctx.beginPath(); path(sphere); ctx.fillStyle = ocean; ctx.fill();
-      ctx.beginPath(); path(graticule); ctx.strokeStyle = "rgba(255,255,255,0.08)"; ctx.lineWidth = 0.7; ctx.stroke();
+
+      // Atmosphere, brighter on the sunlit limb
+      const sp = projection.rotate();
+      const sunScreen = d3.geoOrthographic().rotate(sp).scale(1).translate([0, 0])(state.sun);
+      const sx = sunScreen ? sunScreen[0] : 0, sy = sunScreen ? sunScreen[1] : 0;
+      const glow = ctx.createRadialGradient(cx + sx * radius * 0.25, cy + sy * radius * 0.25, radius * 0.9, cx, cy, radius * 1.16);
+      glow.addColorStop(0, "rgba(120,180,255,0.3)"); glow.addColorStop(1, "rgba(120,180,255,0)");
+      ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(cx, cy, radius * 1.16, 0, 2 * Math.PI); ctx.fill();
+
+      // Ocean
+      ctx.beginPath(); path(sphere); ctx.fillStyle = "#123f7a"; ctx.fill();
+
+      // Land and ice
       if (land) {
-        ctx.beginPath(); path(land); ctx.fillStyle = "#3f8a4f"; ctx.fill();
-        ctx.strokeStyle = "rgba(0,0,0,0.25)"; ctx.lineWidth = 0.5; ctx.stroke();
+        ctx.beginPath(); path(land); ctx.fillStyle = "#4b8a45"; ctx.fill();
+        ctx.save(); ctx.beginPath(); path(land); ctx.clip();
+        ctx.fillStyle = "#e9eef2";
+        iceCaps.forEach(cap => { ctx.beginPath(); path(cap); ctx.fill(); });
+        ctx.restore();
       }
-      const shade = ctx.createRadialGradient(cx - radius * 0.4, cy - radius * 0.4, radius * 0.2, cx, cy, radius * 1.05);
-      shade.addColorStop(0, "rgba(0,0,0,0)"); shade.addColorStop(1, "rgba(0,0,0,0.6)");
-      ctx.beginPath(); path(sphere); ctx.fillStyle = shade; ctx.fill();
+
+      // Faint graticule
+      ctx.beginPath(); path(graticule); ctx.strokeStyle = "rgba(255,255,255,0.06)"; ctx.lineWidth = 0.6; ctx.stroke();
+
+      // Night side, with soft twilight bands (civil, nautical, astronomical ≈ 6° each)
+      ctx.fillStyle = "rgba(1,4,14,0.045)";
+      for (let r = 98; r >= 80; r -= 0.75) { ctx.beginPath(); path(d3.geoCircle().center(state.antisun).radius(r).precision(2)()); ctx.fill(); }
+      ctx.fillStyle = "rgba(1,4,14,0.5)";
+      ctx.beginPath(); path(d3.geoCircle().center(state.antisun).radius(80)()); ctx.fill();
+
+      // Limb darkening
+      const limb = ctx.createRadialGradient(cx, cy, radius * 0.7, cx, cy, radius);
+      limb.addColorStop(0, "rgba(0,0,0,0)"); limb.addColorStop(1, "rgba(0,0,0,0.35)");
+      ctx.beginPath(); path(sphere); ctx.fillStyle = limb; ctx.fill();
+    }
+
+    function update() {
+      const now = new Date();
+      state = orient(now);
+      const t = now.toISOString().slice(11, 16);
+      const lat = state.sun[1], lon = state.sun[0];
+      clockEl.innerHTML = `<span class="dot"></span>Live · sunlight at ${t} UTC · Sun overhead at ${Math.abs(lat).toFixed(1)}°${lat >= 0 ? "N" : "S"}, ${Math.abs(lon).toFixed(1)}°${lon >= 0 ? "E" : "W"}`;
+      if (globeOn) draw();
     }
 
     resize();
-    window.addEventListener("resize", () => { resize(); draw(); });
+    window.addEventListener("resize", () => { resize(); update(); });
     fetch("/vendor/land-110m.json").then(r => r.json())
       .then(world => { land = topojson.feature(world, world.objects.land); draw(); }).catch(() => {});
 
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let last = performance.now();
-    function tick(now) {
-      const dt = Math.min(now - last, 100); last = now;
-      if (globeOn) {
-        if (!reduceMotion) { const r = projection.rotate(); projection.rotate([r[0] + dt * 0.006, r[1]]); }
-        draw();
-      }
-      requestAnimationFrame(tick);
-    }
-
+    update();
     show(location.hash.slice(1));
-    requestAnimationFrame(tick);
+    setInterval(update, 10000);  // Earth turns 0.04° every 10 s
   </script>
 </body>
 </html>
