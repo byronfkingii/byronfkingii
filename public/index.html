@@ -6,7 +6,6 @@
   <title>Byron King</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="/vendor/maplibre-gl.css">
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -77,12 +76,12 @@
     #clock .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--sun);
                   margin-right: 8px; vertical-align: 1px; box-shadow: 0 0 8px var(--sun); }
     #clock .credit { font-size: 11px; color: rgba(239,231,210,.38); }
-    #globe { touch-action: none; cursor: grab; }
 
     /* Footer with social links */
     footer.site { position: relative; z-index: 1; background: var(--ground); border-top: 1px solid var(--line); padding: 18px 16px 22px; }
     footer.site .handle { margin: 0 0 8px; text-align: center; font: 500 14px var(--mono); color: var(--text); letter-spacing: .02em; }
     footer.site .handle span { color: var(--muted); }
+    footer.site .credits { margin: 12px 0 0; text-align: center; font: 400 11px var(--mono); color: rgba(239,231,210,.38); }
     footer.site.over-space .handle { margin: 0 0 6px; font-size: 12px; text-shadow: 0 1px 8px #000; }
     footer.site ul { list-style: none; margin: 0 auto; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 880px; }
     footer.site a {
@@ -99,42 +98,6 @@
       footer.site.over-space a { font-size: 11px; padding: 3px 8px; }
       body.space #clock { bottom: 102px; font-size: 11px; }
     }
-    #map { position: fixed; inset: 0; z-index: 1; opacity: 0; transition: opacity .7s ease; display: none; background: transparent; }
-    #map.on { opacity: 1; }
-    #map .maplibregl-ctrl-attrib { background: rgba(0,0,0,.55); color: var(--muted); font-family: var(--mono); font-size: 10px; }
-    #map .maplibregl-ctrl-attrib a { color: var(--muted); }
-    .pin { display: flex; align-items: center; gap: 0; pointer-events: none; }
-    .pin .pt { width: 8px; height: 8px; border-radius: 50%; background: var(--sun); box-shadow: 0 0 0 3px rgba(242,181,68,.25); }
-    .pin .ln { width: 22px; height: 1px; background: rgba(239,231,210,.6); transform: rotate(-35deg) translate(1px,-7px); transform-origin: left center; }
-    .pin .marker { position: static; transform: translate(0,-14px); pointer-events: auto; }
-
-    /* Pointers to bodies in view */
-    #markers { position: fixed; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
-    .marker {
-      position: absolute; left: 0; top: 0; pointer-events: auto; cursor: pointer;
-      font: 500 11px var(--mono); letter-spacing: .03em; color: var(--text);
-      background: rgba(0,0,0,.55); border: 1px solid rgba(239,231,210,.22); border-radius: 999px;
-      padding: 2px 9px; white-space: nowrap; transform: translate(0, -50%);
-    }
-    .marker:hover, .marker:focus-visible { border-color: var(--sun); color: var(--sun); outline: none; }
-    #info {
-      position: fixed; z-index: 4; max-width: 280px; display: none;
-      background: rgba(14,26,20,.94); border: 1px solid var(--line); border-radius: 16px;
-      padding: 14px 16px; box-shadow: 0 10px 40px rgba(0,0,0,.6);
-    }
-    #info h3 { font-size: 1.15rem; margin: 0 0 2px; }
-    #info .kind { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--sun); margin: 0 0 8px; }
-    #info p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
-    #info button { position: absolute; top: 8px; right: 10px; background: none; border: 0; color: var(--muted); font-size: 18px; cursor: pointer; }
-    #zoom { position: fixed; z-index: 3; right: 16px; top: 76px; display: flex; flex-direction: column; gap: 6px; }
-    #zoom button {
-      width: 36px; height: 36px; border-radius: 50%; cursor: pointer;
-      background: rgba(239,231,210,.06); border: 1px solid var(--line); color: var(--text);
-      font: 500 18px var(--sans); line-height: 1;
-    }
-    #zoom button:hover { border-color: var(--sun); color: var(--sun); }
-    #zoom button.reset { font-size: 11px; font-family: var(--mono); }
-
     /* Section pages */
     .page { display: none; min-height: 100vh; position: relative; z-index: 1;
             background:
@@ -209,15 +172,6 @@
   <section class="page" id="home" role="tabpanel" aria-labelledby="tab-home">
     <h1 class="sr-only">Byron King</h1>
   </section>
-  <div id="map" aria-label="Aerial map"></div>
-  <div id="clock"></div>
-  <div id="markers"></div>
-  <div id="zoom">
-    <button id="zoom-in" aria-label="Zoom in">+</button>
-    <button id="zoom-out" aria-label="Zoom out">−</button>
-    <button id="zoom-reset" class="reset" aria-label="Back to the view from L4">⟲</button>
-  </div>
-  <div id="info" role="dialog" aria-live="polite"><button aria-label="Close">×</button><h3></h3><p class="kind"></p><p class="desc"></p></div>
 
   <section class="page" id="kitchen" role="tabpanel" aria-labelledby="tab-kitchen">
     <div class="wrap">
@@ -311,14 +265,13 @@
       <li><a href="https://www.reddit.com/user/byronfkingii/" target="_blank" rel="me noopener">Reddit</a></li>
       <li><a href="https://github.com/byronfkingii" target="_blank" rel="me noopener">GitHub</a></li>
     </ul>
+    <p class="credits">Earth imagery: NASA Blue Marble &amp; Black Marble · Star positions: ESA Hipparcos catalogue</p>
   </footer>
 
-  <script src="/vendor/astronomy.browser.min.js"></script>
   <script>
     // ---------- Tabs ----------
     const tabs = [...document.querySelectorAll('[role="tab"]')];
     const pages = [...document.querySelectorAll('.page')];
-    const clockEl = document.getElementById("clock");
     const canvas = document.getElementById("globe");
     let globeOn = false;
 
@@ -333,14 +286,8 @@
       pages.forEach(p => p.classList.toggle("active", p.id === name));
       globeOn = name === "home";
       canvas.style.display = globeOn ? "block" : "none";
-      clockEl.style.display = globeOn ? "block" : "none";
-      document.querySelector("footer.site").classList.toggle("over-space", globeOn);
+      document.querySelector("footer.site").style.display = globeOn ? "none" : "";
       document.body.classList.toggle("space", globeOn);
-      document.getElementById("markers").style.display = globeOn ? "block" : "none";
-      document.getElementById("zoom").style.display = globeOn ? "flex" : "none";
-      const mEl = document.getElementById("map");
-      if (mEl) mEl.style.visibility = globeOn ? "visible" : "hidden";
-      if (!globeOn) hideInfo();
       if (location.hash.slice(1) !== name) history.replaceState(null, "", name === "home" ? location.pathname : "#" + name);
       window.scrollTo(0, 0);
       if (globeOn) render();
@@ -440,22 +387,23 @@
         img.src = src;
       });
     }
-    let dayTex = null, nightTex = null, moonTex = null, stars = null;
+    let dayTex = null, nightTex = null;
 
     // ---------- Globe renderer ----------
     const ctx = canvas.getContext("2d");
     const globe = document.createElement("canvas");
     const gctx = globe.getContext("2d");
     let W = 0, H = 0, dpr = 1, R = 0, R0 = 0, cx = 0, cy = 0, state = null;
-    let zoom = 1, F = 0, paintScale = 1;           // F: pixels per unit of tan(angle) from the camera
+    const paintScale = 1;
 
     function resize() {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       W = window.innerWidth; H = window.innerHeight;
       canvas.width = W * dpr; canvas.height = H * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      R0 = Math.min(W, H) * 0.3;   // Earth's radius on screen at the default zoom
+      R0 = Math.min(W, H) * 0.3;   // Earth's radius on screen
       cx = W / 2; cy = H / 2 + 18;
+      R = R0;
     }
 
     const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -500,87 +448,18 @@
       gctx.putImageData(out, 0, 0);
     }
 
-    // ---------- Everything else in view, all to true scale ----------
-    // One camera at L4 looks at Earth. Earth, the Moon, the Sun, planets and stars are all drawn
-    // with the same perspective projection, at their real sizes and directions for this moment.
-    const EARTH_R_KM = 6371, AU_KM = 149597870.7;
-    const BODIES = {
-      Sun:     { r: 695700, color: "#fff2c4", kind: "Star", desc: "Our star. Seen from L4 it always sits 60° away from Earth." },
-      Moon:    { r: 1737.4, color: "#d8d4cc", kind: "Natural satellite", desc: "Earth's Moon, at its true size and its real distance from Earth right now." },
-      Mercury: { r: 2439.7, color: "#c9bfb0", kind: "Planet", desc: "The smallest planet and the closest to the Sun." },
-      Venus:   { r: 6051.8, color: "#fff4d6", kind: "Planet", desc: "Nearly Earth's size, hidden under thick, bright clouds." },
-      Mars:    { r: 3389.5, color: "#ff9a6b", kind: "Planet", desc: "The red planet: a cold, rusty desert." },
-      Jupiter: { r: 69911, color: "#f3e2c0", kind: "Planet", desc: "The largest planet, a gas giant with a storm bigger than Earth." },
-      Saturn:  { r: 58232, color: "#efd9a6", kind: "Planet", desc: "A gas giant with wide, bright rings of ice." },
-      Uranus:  { r: 25362, color: "#bfe8ee", kind: "Planet", desc: "An ice giant that spins tipped on its side." },
-      Neptune: { r: 24622, color: "#9fb8ff", kind: "Planet", desc: "The farthest planet, an ice giant with the fastest winds known." }
-    };
-    const PLANET_NAMES = ["Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune"];
-    // Deep-sky objects and bright stars (J2000 right ascension and declination, degrees)
-    const FIXED = [
-      ["Andromeda Galaxy", 10.685, 41.269, "Galaxy", "The nearest large galaxy to ours, a spiral even bigger than the Milky Way."],
-      ["Large Magellanic Cloud", 80.894, -69.756, "Galaxy", "A small companion galaxy orbiting the Milky Way."],
-      ["Small Magellanic Cloud", 13.187, -72.829, "Galaxy", "Another small galaxy orbiting ours."],
-      ["Triangulum Galaxy", 23.462, 30.660, "Galaxy", "A spiral galaxy in our Local Group, near Andromeda."],
-      ["Milky Way centre", 266.417, -29.008, "Galactic core", "The heart of our galaxy, home to a supermassive black hole."],
-      ["Orion Nebula", 83.822, -5.391, "Nebula", "A cloud of gas and dust where new stars are being born."],
-      ["Pleiades", 56.750, 24.117, "Star cluster", "The Seven Sisters, a young cluster of hot blue stars."],
-      ["Sirius", 101.287, -16.716, "Star", "The brightest star in Earth's night sky."],
-      ["Canopus", 95.988, -52.696, "Star", "The second-brightest star in Earth's night sky."],
-      ["Arcturus", 213.915, 19.182, "Star", "An orange giant, the brightest star in the northern sky."],
-      ["Vega", 279.234, 38.784, "Star", "A bright blue-white star, once the North Star and will be again."],
-      ["Betelgeuse", 88.793, 7.407, "Star", "A red supergiant in Orion that will one day explode."],
-      ["Rigel", 78.634, -8.202, "Star", "A blue supergiant marking Orion's foot."],
-      ["Polaris", 37.955, 89.264, "Star", "The North Star, almost exactly above Earth's north pole."],
-      ["Antares", 247.352, -26.432, "Star", "A red supergiant, the heart of the Scorpion."],
-      ["Alpha Centauri", 219.902, -60.834, "Star", "The nearest star system to the Sun."]
-    ].map(([name, ra, dec, kind, desc]) => ({ name, kind, desc, eq: [Math.cos(dec * RAD) * Math.cos(ra * RAD), Math.cos(dec * RAD) * Math.sin(ra * RAD), Math.sin(dec * RAD)] }));
+    // ---------- Background stars ----------
+    // Earth is drawn large; the stars behind it sit in their true directions as seen from L4
+    // right now, shown through a 60° field of view so the real constellations surround the globe.
+    let stars = null;
+    let Fs = 0;   // pixels per unit of tan(angle) for the star field
 
-    const moonCanvas = document.createElement("canvas");
-    const mctx = moonCanvas.getContext("2d");
-    let sky = null, paintedR = 0, paintedMoonR = 0;
-
-    function computeSky(date) {
-      if (!window.Astronomy) return null;
-      const A = window.Astronomy;
-      const v3 = v => [v.x, v.y, v.z];
-      const earth = v3(A.HelioVector(A.Body.Earth, date));
-      const D = Math.hypot(...earth) * AU_KM;                       // camera–Earth distance, km
-      const camEq = earth.map((c, i) => c * AU_KM + D * state.fEq[i]);  // L4, heliocentric km
-      const camE = state.f.map(c => c * D);                          // L4 relative to Earth, Earth-fixed
-      const fromCam = (helioKm) => state.toEarthEq(helioKm.map((c, i) => c - camEq[i]));
-      const bodies = [];
-      // Sun (heliocentric origin)
-      bodies.push({ name: "Sun", v: fromCam([0, 0, 0]) });
-      // Moon: geocentric -> relative to the camera
-      const gm = state.toEarthEq(v3(A.GeoMoon(date)).map(c => c * AU_KM));
-      bodies.push({ name: "Moon", v: gm.map((c, i) => c - camE[i]), geo: gm });
-      for (const n of PLANET_NAMES) bodies.push({ name: n, v: fromCam(v3(A.HelioVector(A.Body[n], date)).map(c => c * AU_KM)) });
-      for (const b of bodies) {
-        b.dist = Math.hypot(...b.v);
-        b.d = b.v.map(c => c / b.dist);
-        b.ang = Math.asin(Math.min(1, BODIES[b.name].r / b.dist));  // true angular radius
-      }
-      return { D, bodies, alpha: Math.asin(EARTH_R_KM / D) };
-    }
-
-    function setScale() {
-      if (!sky) { F = R0 / 4.3e-5; R = R0; return; }
-      const F0 = R0 / Math.tan(sky.alpha);
-      F = F0 * zoom;
-      R = F * Math.tan(sky.alpha);
-    }
-    function zoomLimits() {
-      if (!sky) return [1, 1];
-      const F0 = R0 / Math.tan(sky.alpha);
-      const Fmin = (Math.min(W, H) / 2) / Math.tan(55 * RAD);   // widest view: 110° across the short side
-      return [Fmin / F0, 2];
-    }
+    function setStarScale() { Fs = (Math.min(W, H) / 2) / Math.tan(30 * RAD); }
 
     function project(d) {
-      const z = -dot(d, state.f);                 // camera looks from L4 toward Earth (along -f)
-      if (z <= 0.02) return null;
-      return [cx + dot(d, state.r) / z * F, cy - dot(d, state.u) / z * F, z];
+      const z = -dot(d, state.f);                 // looking from L4 toward Earth (along -f)
+      if (z <= 0.05) return null;
+      return [cx + dot(d, state.r) / z * Fs, cy - dot(d, state.u) / z * Fs];
     }
 
     function bvColor(bv) {
@@ -592,416 +471,48 @@
       return [255, 190, 110];
     }
 
-    const onScreen = (p, m = 0) => p && p[0] >= -m && p[0] <= W + m && p[1] >= -m && p[1] <= H + m;
-    const behindEarth = (p, dist) => Math.hypot(p[0] - cx, p[1] - cy) < R && dist > sky.D;
-
-    function moonLayout() {
-      if (!sky) return null;
-      const b = sky.bodies[1];
-      const p = project(b.d);
-      if (!p) return null;
-      return { x: p[0], y: p[1], r: F * Math.tan(b.ang), front: b.dist < sky.D, b };
-    }
-
-    function paintMoon() {
-      const L = moonLayout();
-      if (!L || !moonTex) return;
-      paintedMoonR = L.r;
-      if (!onScreen([L.x, L.y], L.r) || L.r * dpr < 1.5) return;
-      const N = Math.max(4, Math.ceil(L.r * 2 * dpr));
-      if (N > 3000) return;
-      moonCanvas.width = N; moonCanvas.height = N;
-      const out = mctx.createImageData(N, N), o = out.data;
-      const { sun, f, u, r, pole } = state;
-      const xm = unit(L.b.geo.map(c => -c));                       // near side faces Earth
-      const zm = unit(pole.map((p, i) => p - dot(pole, xm) * xm[i]));
-      const ym = cross(zm, xm);
-      const half = N / 2, tw = moonTex.w, th = moonTex.h, td = moonTex.d;
-      for (let py = 0; py < N; py++) {
-        const y = (half - py - 0.5) / half;
-        for (let px = 0; px < N; px++) {
-          const x = (px + 0.5 - half) / half;
-          const rr = x * x + y * y;
-          if (rr > 1) continue;
-          const z = Math.sqrt(1 - rr);
-          const P = [x * r[0] + y * u[0] + z * f[0], x * r[1] + y * u[1] + z * f[1], x * r[2] + y * u[2] + z * f[2]];
-          const lon = Math.atan2(dot(P, ym), dot(P, xm)), lat = Math.asin(Math.max(-1, Math.min(1, dot(P, zm))));
-          const ti = ((Math.min(th - 1, (0.5 - lat / Math.PI) * th | 0) * tw) + Math.min(tw - 1, (lon / (2 * Math.PI) + 0.5) * tw | 0)) * 4;
-          const s = dot(P, sun);
-          const light = smooth(-0.02, 0.06, s) * (0.25 + 0.95 * Math.max(0, s)) + 0.015;
-          const k = (px + py * N) * 4;
-          o[k] = Math.min(255, td[ti] * light); o[k + 1] = Math.min(255, td[ti + 1] * light); o[k + 2] = Math.min(255, td[ti + 2] * light);
-          o[k + 3] = Math.min(255, (1 - rr) * 3000);
-        }
-      }
-      mctx.putImageData(out, 0, 0);
-    }
-
-    function dot2(x, y, rad, color, glow) {
-      ctx.fillStyle = color;
-      if (glow) { ctx.shadowColor = color; ctx.shadowBlur = glow; }
-      ctx.beginPath(); ctx.arc(x, y, rad, 0, 2 * Math.PI); ctx.fill();
-      ctx.shadowBlur = 0;
-    }
-
-    // ---------- Pointers ----------
-    const markersEl = document.getElementById("markers");
-    const infoEl = document.getElementById("info");
-    const markerPool = new Map();
-    let targets = [];   // what's in view this frame: { name, kind, desc, x, y, r, priority }
-
-    function showInfo(t, anchor) {
-      infoEl.querySelector("h3").textContent = t.name;
-      infoEl.querySelector(".kind").textContent = t.kind;
-      infoEl.querySelector(".desc").textContent = t.desc;
-      infoEl.style.display = "block";
-      const box = infoEl.getBoundingClientRect();
-      const ar = anchor.getBoundingClientRect();
-      let x = Math.min(W - box.width - 12, Math.max(12, ar.left));
-      let y = ar.bottom + 8;
-      if (y + box.height > H - 12) y = ar.top - box.height - 8;
-      infoEl.style.left = x + "px"; infoEl.style.top = Math.max(70, y) + "px";
-    }
-    function hideInfo() { infoEl.style.display = "none"; }
-    infoEl.querySelector("button").addEventListener("click", hideInfo);
-    document.addEventListener("keydown", e => { if (e.key === "Escape") hideInfo(); });
-
-    function placeMarkers() {
-      const placed = [];
-      const used = new Set();
-      ctx.strokeStyle = "rgba(239,231,210,0.45)"; ctx.lineWidth = 1;
-      targets.sort((a, b) => a.priority - b.priority);
-      for (const t of targets) {
-        let el = markerPool.get(t.name);
-        if (!el) {
-          el = document.createElement("button");
-          el.className = "marker"; el.textContent = t.name;
-          el.addEventListener("click", ev => { ev.stopPropagation(); showInfo(el._t, el); });
-          markersEl.appendChild(el); markerPool.set(t.name, el);
-        }
-        el._t = t;
-        const w = el.offsetWidth || (t.name.length * 7 + 20), h = 20;
-        const gap = Math.max(4, t.r + 3);
-        // Try up-right, then up-left, down-right, down-left
-        const opts = [[1, -1], [-1, -1], [1, 1], [-1, 1]];
-        let spot = null;
-        for (const [sx, sy] of opts) {
-          const ex = t.x + sx * (gap + 14), ey = t.y + sy * (gap + 14);
-          const lx = sx > 0 ? ex + 2 : ex - 2 - w;
-          const rect = [lx, ey - h / 2, lx + w, ey + h / 2];
-          const inView = rect[0] > 4 && rect[2] < W - 4 && rect[1] > 64 && rect[3] < H - (W < 680 ? 120 : 56);
-          const clash = placed.some(q => rect[0] < q[2] && rect[2] > q[0] && rect[1] < q[3] && rect[3] > q[1]);
-          const overEarth = Math.hypot(Math.max(rect[0], Math.min(cx, rect[2])) - cx, Math.max(rect[1], Math.min(cy, rect[3])) - cy) < R;
-          if (inView && !clash && !overEarth) { spot = { sx, sy, ex, ey, lx, rect }; break; }
-        }
-        if (!spot) continue;
-        placed.push(spot.rect); used.add(t.name);
-        // leader line from just outside the object to the label
-        const k = Math.SQRT1_2;
-        ctx.beginPath();
-        ctx.moveTo(t.x + spot.sx * gap * k, t.y + spot.sy * gap * k);
-        ctx.lineTo(spot.ex, spot.ey);
-        ctx.stroke();
-        el.style.display = "block";
-        el.style.transform = `translate(${spot.lx}px, ${spot.ey}px) translate(0, -50%)`;
-      }
-      for (const [name, el] of markerPool) if (!used.has(name)) el.style.display = "none";
-    }
-
     // ---------- Drawing ----------
     function render() {
       if (!state) return;
-      setScale();
+      setStarScale();
       ctx.clearRect(0, 0, W, H);
-      targets = [];
-
-      // Stars
       if (stars) {
         for (const st of stars) {
-          const p = project(st.d);
-          if (!onScreen(p, 2)) continue;
-          if (Math.hypot(p[0] - cx, p[1] - cy) < R) continue;
+          const p = project(state.toEarthEq(st.eq));
+          if (!p || p[0] < -2 || p[0] > W + 2 || p[1] < -2 || p[1] > H + 2) continue;
+          if (Math.hypot(p[0] - cx, p[1] - cy) < R + 1) continue;
           const a = Math.max(0.12, Math.min(1, 1.15 - st.mag * 0.17));
           ctx.fillStyle = `rgba(${st.c[0] | 0},${st.c[1] | 0},${st.c[2] | 0},${a})`;
           ctx.beginPath(); ctx.arc(p[0], p[1], Math.max(0.5, 2.1 - st.mag * 0.28), 0, 2 * Math.PI); ctx.fill();
         }
       }
-      // Named stars and deep-sky objects
-      for (const o of FIXED) {
-        const p = project(o.d || [0, 0, 1]);
-        if (!o.d || !onScreen(p) || Math.hypot(p[0] - cx, p[1] - cy) < R) continue;
-        if (o.kind !== "Star") dot2(p[0], p[1], 1.6, "rgba(220,215,255,0.8)", 6);
-        targets.push({ ...o, x: p[0], y: p[1], r: 2, priority: o.kind === "Star" ? 4 : 3 });
-      }
-
-      const L = moonLayout();
-      const drawMoon = () => {
-        if (!L || !onScreen([L.x, L.y], L.r)) return;
-        if (Math.hypot(L.x - cx, L.y - cy) < R && !L.front) return;
-        if (L.r * dpr >= 1.5 && moonTex && paintedMoonR > 0) ctx.drawImage(moonCanvas, L.x - L.r, L.y - L.r, L.r * 2, L.r * 2);
-        else dot2(L.x, L.y, Math.max(1, L.r), "#d8d4cc");
-        targets.push({ name: "Moon", ...pick("Moon"), x: L.x, y: L.y, r: L.r, priority: 1 });
-      };
-
-      // Sun and planets
-      if (sky) {
-        for (const b of sky.bodies) {
-          if (b.name === "Moon") continue;
-          const p = project(b.d);
-          if (!onScreen(p, 40) || behindEarth(p, b.dist)) continue;
-          const rad = F * Math.tan(b.ang);
-          if (b.name === "Sun") {
-            const g = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], Math.max(30, rad * 6));
-            g.addColorStop(0, "rgba(255,244,214,0.9)"); g.addColorStop(0.15, "rgba(255,214,140,0.35)"); g.addColorStop(1, "rgba(255,200,120,0)");
-            ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p[0], p[1], Math.max(30, rad * 6), 0, 2 * Math.PI); ctx.fill();
-            dot2(p[0], p[1], Math.max(3, rad), "#fffaf0");
-          } else {
-            dot2(p[0], p[1], Math.max(1.4, rad), BODIES[b.name].color, 6);
-          }
-          if (onScreen(p)) targets.push({ name: b.name, ...pick(b.name), x: p[0], y: p[1], r: Math.max(3, rad), priority: b.name === "Sun" ? 0 : 2 });
-        }
-      }
-
-      // Earth, with the Moon behind or in front
-      if (L && !L.front) drawMoon();
-      if (dayTex && nightTex && paintedR > 0) {
-        if (R * dpr >= 2) ctx.drawImage(globe, cx - R, cy - R, R * 2, R * 2);
-        else dot2(cx, cy, Math.max(1.2, R), "#7fb0ff", 4);
-      } else {
-        ctx.fillStyle = "#0b2a55"; ctx.beginPath(); ctx.arc(cx, cy, Math.max(1.2, R), 0, 2 * Math.PI); ctx.fill();
-      }
-      if (R < 40) targets.push({ name: "Earth", kind: "Planet", desc: "Home. Seen from the Sun–Earth L4 point, lit by the Sun as it is right now.", x: cx, y: cy, r: Math.max(3, R), priority: 0 });
-      if (L && L.front) drawMoon();
-
-      placeMarkers();
-    }
-    const pick = name => ({ kind: BODIES[name].kind, desc: BODIES[name].desc });
-
-    function prepStars() {
-      if (!state) return;
-      if (stars) for (const st of stars) st.d = state.toEarthEq(st.eq);
-      for (const o of FIXED) o.d = state.toEarthEq(o.eq);
+      if (dayTex && nightTex && paintedR > 0) ctx.drawImage(globe, cx - R, cy - R, R * 2, R * 2);
+      else { ctx.fillStyle = "#0b2a55"; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI); ctx.fill(); }
     }
 
-    function repaint() {
-      setScale();
-      if (dayTex && nightTex && R * dpr >= 2 && R * dpr < 6000) { paintGlobe(); paintedR = R; }
-      paintMoon();
-    }
-
-    let mode = "space";   // "space" (our renderer) or "map" (aerial map for the last part of the dive)
-    let animating = false, introCancelled = false;
-
-    function spaceCaption(now) {
-      const [lon, lat] = toLonLat(state.sun);
-      const t = now.toISOString().slice(11, 16);
-      const where = viewT > 0 ? "camera swung round from Sun–Earth L4" : "seen from Sun–Earth L4";
-      return `<span class="dot"></span>Live · ${t} UTC · ${where}, ${(state.km / 1e6).toFixed(1)} million km away · Sun overhead at ${Math.abs(lat).toFixed(1)}°${lat >= 0 ? "N" : "S"}, ${Math.abs(lon).toFixed(1)}°${lon >= 0 ? "E" : "W"}<br><span class="credit">Everything to true scale · scroll, pinch or + / − to zoom · Earth: NASA · Stars: Hipparcos · Moon &amp; planets: Astronomy Engine</span>`;
-    }
-    const MAP_CAPTION = `<span class="dot"></span>Aerial photos: USGS The National Map · daylight imagery, not live lighting<br><span class="credit">Zoom out to return to space · ⟲ goes back to the view from L4</span>`;
-
-    function step(now) {
-      state = frame(now);
-      sky = computeSky(now);
-      prepStars();
-    }
-
+    let paintedR = 0;
     function update() {
-      if (animating) return;
-      const now = new Date();
-      step(now);
-      if (mode === "space") {
-        repaint();
-        clockEl.innerHTML = spaceCaption(now);
-        if (globeOn) render();
-      }
-    }
-
-    // ---------- Zoom ----------
-    let repaintTimer = null, rafPending = false;
-    function setZoom(z) {
-      const [lo, hi] = zoomLimits();
-      if (z > hi && mode === "space" && !animating && state) {
-        // Past the closest space view: hand over to the aerial map at the point in the centre
-        const [lon, lat] = toLonLat(state.f);
-        enterMap([lon, lat]);
-        return;
-      }
-      zoom = Math.max(lo, Math.min(hi, z));
-      hideInfo();
-      if (!rafPending) { rafPending = true; requestAnimationFrame(() => { rafPending = false; render(); }); }
-      clearTimeout(repaintTimer);
-      repaintTimer = setTimeout(() => { repaint(); render(); }, 140);
-    }
-    const userTook = () => { if (animating) introCancelled = true; };
-    canvas.addEventListener("wheel", e => { e.preventDefault(); userTook(); if (!animating) setZoom(zoom * Math.exp(-e.deltaY * 0.0025)); }, { passive: false });
-    const touches = new Map();
-    let pinchStart = null;
-    canvas.addEventListener("pointerdown", e => { userTook(); touches.set(e.pointerId, [e.clientX, e.clientY]); if (touches.size === 2) { const [a, b] = [...touches.values()]; pinchStart = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: zoom }; } });
-    canvas.addEventListener("pointermove", e => {
-      if (!touches.has(e.pointerId)) return;
-      touches.set(e.pointerId, [e.clientX, e.clientY]);
-      if (touches.size === 2 && pinchStart && !animating) { const [a, b] = [...touches.values()]; setZoom(pinchStart.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinchStart.d); }
-    });
-    const endTouch = e => { touches.delete(e.pointerId); if (touches.size < 2) pinchStart = null; };
-    canvas.addEventListener("pointerup", endTouch); canvas.addEventListener("pointercancel", endTouch);
-    canvas.addEventListener("click", hideInfo);
-    canvas.addEventListener("dblclick", () => setZoom(1));
-    document.getElementById("zoom-in").addEventListener("click", () => { userTook(); if (mode === "map") map.zoomIn(); else if (!animating) setZoom(zoom * 4); });
-    document.getElementById("zoom-out").addEventListener("click", () => { userTook(); if (mode === "map") map.zoomOut(); else if (!animating) setZoom(zoom / 4); });
-    document.getElementById("zoom-reset").addEventListener("click", () => { userTook(); backToL4(); });
-
-    // ---------- Aerial map (MapLibre, globe projection) ----------
-    const WSU = [-83.0668, 42.3552];    // Wayne State University: Old Main
-    const mapEl = document.getElementById("map");
-    let map = null, mapReady = null, mapSwitching = false;
-
-    function loadScript(src) {
-      return new Promise((res, rej) => { const el = document.createElement("script"); el.src = src; el.onload = res; el.onerror = rej; document.head.appendChild(el); });
-    }
-    function ensureMap() {
-      if (mapReady) return mapReady;
-      mapReady = (window.maplibregl ? Promise.resolve() : loadScript("/vendor/maplibre-gl.js")).then(() => new Promise(res => {
-        mapEl.style.display = "block";
-        map = new maplibregl.Map({
-          container: mapEl,
-          style: {
-            version: 8,
-            projection: { type: "globe" },
-            sky: { "atmosphere-blend": 0 },
-            sources: {
-              earth: { type: "raster", tiles: ["/tiles/bm/{z}/{x}/{y}.jpg"], tileSize: 256, maxzoom: 4, attribution: "NASA Blue Marble" },
-              usgs: { type: "raster", tileSize: 256, maxzoom: 16,
-                      tiles: ["https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}"],
-                      attribution: "USGS The National Map: Orthoimagery" }
-            },
-            layers: [
-              { id: "earth", type: "raster", source: "earth" },
-              { id: "usgs", type: "raster", source: "usgs", minzoom: 5 }
-            ]
-          },
-          center: WSU, zoom: 2, attributionControl: { compact: true }, renderWorldCopies: false, maxZoom: 18.5
-        });
-        // Pointer for Wayne State
-        const pin = document.createElement("div");
-        pin.className = "pin";
-        pin.innerHTML = '<span class="pt"></span><span class="ln"></span>';
-        const btn = document.createElement("button");
-        btn.className = "marker"; btn.textContent = "Wayne State University";
-        btn.addEventListener("click", ev => { ev.stopPropagation(); showInfo({ name: "Wayne State University", kind: "University · Detroit, Michigan", desc: "A public research university in Midtown Detroit, founded in 1868." }, btn); });
-        pin.appendChild(btn);
-        new maplibregl.Marker({ element: pin, anchor: "left", offset: [-4, 0] }).setLngLat(WSU).addTo(map);
-        map.on("zoom", () => {
-          if (mode === "map" && !mapSwitching && !map.isEasing() && map.getZoom() < handoffZoom(map.getCenter().lat) - 0.4) exitMap();
-        });
-        map.on("movestart", hideInfo);
-        map.once("load", () => { map.setProjection({ type: "globe" }); res(map); });
-      }));
-      return mapReady;
-    }
-
-    // MapLibre's globe radius in pixels at zoom z (scaled so the centre matches Web Mercator)
-    const globeRadiusPx = (z, lat) => 512 * Math.pow(2, z) / (2 * Math.PI * Math.cos(lat * RAD));
-    const zoomForRadius = (r, lat) => Math.log2(r * 2 * Math.PI * Math.cos(lat * RAD) / 512);
-    const handoffZoom = lat => zoomForRadius(R0 * 2, lat);
-
-    async function enterMap(lonlat) {
-      if (mode === "map" || mapSwitching) return;
-      mapSwitching = true;
-      await ensureMap();
-      // Match the space view: same centre, same size, same "up"
-      const c = fromLonLat(lonlat[0], lonlat[1]);
-      const n = unit([0, 0, 1].map((z, i) => z - c[2] * c[i]));
-      const north = Math.atan2(dot(n, state.r), dot(n, state.u)) * DEG;
-      mapEl.style.display = "block";
-      map.resize();
-      map.jumpTo({ center: lonlat, zoom: zoomForRadius(R, lonlat[1]), bearing: -north, pitch: 0 });
-      mode = "map";
-      hideInfo();
-      document.getElementById("markers").style.visibility = "hidden";
-      clockEl.innerHTML = MAP_CAPTION;
-      requestAnimationFrame(() => mapEl.classList.add("on"));
-      setTimeout(() => { mapSwitching = false; }, 800);
-      return map;
-    }
-
-    function exitMap(toL4) {
-      if (mode !== "map") return;
-      mapSwitching = true;
-      const c = map.getCenter();
-      viewTarget = fromLonLat(c.lng, c.lat);
-      viewT = toL4 ? 0 : 1;
-      zoom = toL4 ? 1 : globeRadiusPx(map.getZoom(), c.lat) / R0;
-      mode = "space";
-      map.stop();
-      mapEl.classList.remove("on");
-      document.getElementById("markers").style.visibility = "visible";
-      update();
-      setTimeout(() => { if (mode === "space") mapEl.style.display = "none"; mapSwitching = false; }, 750);
-    }
-
-    function backToL4() {
-      if (mode === "map") exitMap(true);
-      viewT = 0; zoom = 1; paintScale = 1;
-      update();
-    }
-
-    // ---------- Intro: from the whole sky down to Wayne State ----------
-    const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-    function animate(ms, fn) {
-      return new Promise(res => {
-        const t0 = performance.now();
-        const tick = now => {
-          if (introCancelled) return res(false);
-          const t = Math.min(1, (now - t0) / ms);
-          fn(ease(t));
-          if (t < 1) requestAnimationFrame(tick); else res(true);
-        };
-        requestAnimationFrame(tick);
-      });
-    }
-    function frameAt() { step(new Date()); repaint(); render(); }
-
-    async function runIntro() {
-      // Wait (briefly) for imagery and data
-      const t0 = performance.now();
-      while (!(dayTex && nightTex && stars && sky && moonTex) && performance.now() - t0 < 5000) await new Promise(r => setTimeout(r, 100));
-      if (introCancelled || !sky) return;
-      animating = true; paintScale = 0.5;
-      ensureMap();                                       // start loading the map library in the background
-      const [zMin] = zoomLimits();
-      zoom = zMin; frameAt();
-      clockEl.innerHTML = spaceCaption(new Date());
-      await new Promise(r => setTimeout(r, 1400));       // a moment to take in the sky
-      let ok = !introCancelled && await animate(6000, t => { zoom = Math.exp(Math.log(zMin) * (1 - t)); frameAt(); });
-      if (ok) {
-        viewTarget = fromLonLat(WSU[0], WSU[1]);
-        ok = await animate(3200, t => { viewT = t; zoom = 1 + t; frameAt(); });
-      }
-      animating = false; paintScale = 1;
-      if (!ok) { update(); return; }
-      await enterMap(WSU);
-      if (introCancelled) return;
-      map.flyTo({ center: WSU, zoom: 15.6, bearing: 0, pitch: 0, duration: 9000, curve: 1.1, essential: true });
+      state = frame(new Date());
+      R = R0;
+      if (dayTex && nightTex) { paintGlobe(); paintedR = R; }
+      if (globeOn) render();
     }
 
     let resizeTimer;
-    window.addEventListener("resize", () => { resize(); if (mode === "space" && !animating) render(); clearTimeout(resizeTimer); resizeTimer = setTimeout(update, 150); });
+    window.addEventListener("resize", () => { resize(); R = R0; if (globeOn) render(); clearTimeout(resizeTimer); resizeTimer = setTimeout(update, 150); });
     resize();
     update();
     show(location.hash.slice(1));
     Promise.all([loadTexture("/textures/earth-day.jpg"), loadTexture("/textures/earth-night.jpg")])
       .then(([d, n]) => { dayTex = d; nightTex = n; update(); })
       .catch(() => {});
-    loadTexture("/textures/moon.jpg", 512).then(t => { moonTex = t; update(); }).catch(() => {});
     fetch("/data/stars.json").then(r => r.json()).then(list => {
       stars = list.map(([ra, dec, mag, bv]) => {
         const a = ra * RAD, d = dec * RAD;
-        return { eq: [Math.cos(d) * Math.cos(a), Math.cos(d) * Math.sin(a), Math.sin(d)], mag, c: bvColor(bv), d: null };
+        return { eq: [Math.cos(d) * Math.cos(a), Math.cos(d) * Math.sin(a), Math.sin(d)], mag, c: bvColor(bv) };
       });
       update();
     }).catch(() => {});
-    if (globeOn && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) runIntro();
     setInterval(update, 30000);  // Earth turns 0.125° every 30 s
   </script>
 </body>
