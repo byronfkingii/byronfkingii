@@ -6,6 +6,7 @@
   <title>Byron King</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="/vendor/maplibre-gl.css">
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -77,6 +78,14 @@
                   margin-right: 8px; vertical-align: 1px; box-shadow: 0 0 8px var(--sun); }
     #clock .credit { font-size: 11px; color: rgba(239,231,210,.38); }
     #globe { touch-action: none; cursor: grab; }
+    #map { position: fixed; inset: 0; z-index: 1; opacity: 0; transition: opacity .7s ease; display: none; background: transparent; }
+    #map.on { opacity: 1; }
+    #map .maplibregl-ctrl-attrib { background: rgba(0,0,0,.55); color: var(--muted); font-family: var(--mono); font-size: 10px; }
+    #map .maplibregl-ctrl-attrib a { color: var(--muted); }
+    .pin { display: flex; align-items: center; gap: 0; pointer-events: none; }
+    .pin .pt { width: 8px; height: 8px; border-radius: 50%; background: var(--sun); box-shadow: 0 0 0 3px rgba(242,181,68,.25); }
+    .pin .ln { width: 22px; height: 1px; background: rgba(239,231,210,.6); transform: rotate(-35deg) translate(1px,-7px); transform-origin: left center; }
+    .pin .marker { position: static; transform: translate(0,-14px); pointer-events: auto; }
 
     /* Pointers to bodies in view */
     #markers { position: fixed; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
@@ -179,12 +188,13 @@
   <section class="page" id="home" role="tabpanel" aria-labelledby="tab-home">
     <h1 class="sr-only">Byron King</h1>
   </section>
+  <div id="map" aria-label="Aerial map"></div>
   <div id="clock"></div>
   <div id="markers"></div>
   <div id="zoom">
     <button id="zoom-in" aria-label="Zoom in">+</button>
     <button id="zoom-out" aria-label="Zoom out">−</button>
-    <button id="zoom-reset" class="reset" aria-label="Reset view">⟲</button>
+    <button id="zoom-reset" class="reset" aria-label="Back to the view from L4">⟲</button>
   </div>
   <div id="info" role="dialog" aria-live="polite"><button aria-label="Close">×</button><h3></h3><p class="kind"></p><p class="desc"></p></div>
 
@@ -290,6 +300,8 @@
       clockEl.style.display = globeOn ? "block" : "none";
       document.getElementById("markers").style.display = globeOn ? "block" : "none";
       document.getElementById("zoom").style.display = globeOn ? "flex" : "none";
+      const mEl = document.getElementById("map");
+      if (mEl) mEl.style.visibility = globeOn ? "visible" : "hidden";
       if (!globeOn) hideInfo();
       if (location.hash.slice(1) !== name) history.replaceState(null, "", name === "home" ? location.pathname : "#" + name);
       window.scrollTo(0, 0);
@@ -341,6 +353,15 @@
     const eclVec = (lon, lat) => [Math.cos(lat) * Math.cos(lon), Math.cos(lat) * Math.sin(lon), Math.sin(lat)];
     const eclToEq = (v, e) => [v[0], v[1] * Math.cos(e) - v[2] * Math.sin(e), v[1] * Math.sin(e) + v[2] * Math.cos(e)];
     const eqToEarth = (v, gmst) => [v[0] * Math.cos(gmst) + v[1] * Math.sin(gmst), -v[0] * Math.sin(gmst) + v[1] * Math.cos(gmst), v[2]];
+    const earthToEq = (v, g) => [v[0] * Math.cos(g) - v[1] * Math.sin(g), v[0] * Math.sin(g) + v[1] * Math.cos(g), v[2]];
+    const fromLonLat = (lon, lat) => [Math.cos(lat * RAD) * Math.cos(lon * RAD), Math.cos(lat * RAD) * Math.sin(lon * RAD), Math.sin(lat * RAD)];
+    function slerp(a, b, t) {
+      const c = Math.max(-1, Math.min(1, dot(a, b))), w = Math.acos(c);
+      if (w < 1e-6) return a;
+      const s1 = Math.sin((1 - t) * w) / Math.sin(w), s2 = Math.sin(t * w) / Math.sin(w);
+      return unit(a.map((x, i) => x * s1 + b[i] * s2));
+    }
+    let viewT = 0, viewTarget = null;   // 0 = looking from L4; 1 = camera swung round to face viewTarget
     const toLonLat = v => [Math.atan2(v[1], v[0]) * DEG, Math.asin(Math.max(-1, Math.min(1, v[2]))) * DEG];
 
     // Camera: at the Sun–Earth L4 point. L4 leads Earth by 60° in its orbit and forms an equilateral
@@ -353,12 +374,13 @@
       const { lambda, eps, gmst, au } = astro(date);
       const toEarth = v => unit(eqToEarth(eclToEq(v, eps), gmst));
       const sun = toEarth(eclVec(lambda, 0));
-      const f = toEarth(eclVec(lambda + CAM_OFFSET, CAM_LAT));     // toward the camera
+      const fL4 = toEarth(eclVec(lambda + CAM_OFFSET, CAM_LAT));   // toward L4
+      const f = (viewT > 0 && viewTarget) ? slerp(fL4, viewTarget, viewT) : fL4;  // toward the camera
       const pole = toEarth([0, 0, 1]);                              // orbit north
       const u = unit(pole.map((p, i) => p - dot(pole, f) * f[i]));  // screen up
       const r = cross(u, f);                                        // screen right
       const toEarthEq = v => eqToEarth(v, gmst);                    // J2000 equatorial -> Earth-fixed
-      const fEq = eclToEq(eclVec(lambda + CAM_OFFSET, CAM_LAT), eps); // camera direction, equatorial
+      const fEq = earthToEq(f, gmst);                               // camera direction, equatorial
       return { sun, f, u, r, pole, toEarthEq, fEq, km: au * 149597870.7 };
     }
 
@@ -387,7 +409,7 @@
     const globe = document.createElement("canvas");
     const gctx = globe.getContext("2d");
     let W = 0, H = 0, dpr = 1, R = 0, R0 = 0, cx = 0, cy = 0, state = null;
-    let zoom = 1, F = 0;           // F: pixels per unit of tan(angle) from the camera
+    let zoom = 1, F = 0, paintScale = 1;           // F: pixels per unit of tan(angle) from the camera
 
     function resize() {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -401,7 +423,7 @@
     const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
     function paintGlobe() {
-      const N = Math.ceil(R * 2 * dpr);
+      const N = Math.max(2, Math.ceil(R * 2 * dpr * paintScale));
       globe.width = N; globe.height = N;
       const out = gctx.createImageData(N, N);
       const o = out.data;
@@ -729,47 +751,204 @@
       paintMoon();
     }
 
-    function update() {
-      const now = new Date();
+    let mode = "space";   // "space" (our renderer) or "map" (aerial map for the last part of the dive)
+    let animating = false, introCancelled = false;
+
+    function spaceCaption(now) {
+      const [lon, lat] = toLonLat(state.sun);
+      const t = now.toISOString().slice(11, 16);
+      const where = viewT > 0 ? "camera swung round from Sun–Earth L4" : "seen from Sun–Earth L4";
+      return `<span class="dot"></span>Live · ${t} UTC · ${where}, ${(state.km / 1e6).toFixed(1)} million km away · Sun overhead at ${Math.abs(lat).toFixed(1)}°${lat >= 0 ? "N" : "S"}, ${Math.abs(lon).toFixed(1)}°${lon >= 0 ? "E" : "W"}<br><span class="credit">Everything to true scale · scroll, pinch or + / − to zoom · Earth: NASA · Stars: Hipparcos · Moon &amp; planets: Astronomy Engine</span>`;
+    }
+    const MAP_CAPTION = `<span class="dot"></span>Aerial photos: USGS The National Map · daylight imagery, not live lighting<br><span class="credit">Zoom out to return to space · ⟲ goes back to the view from L4</span>`;
+
+    function step(now) {
       state = frame(now);
       sky = computeSky(now);
       prepStars();
-      repaint();
-      const [lon, lat] = toLonLat(state.sun);
-      const t = now.toISOString().slice(11, 16);
-      clockEl.innerHTML = `<span class="dot"></span>Live · ${t} UTC · seen from Sun–Earth L4, ${(state.km / 1e6).toFixed(1)} million km away · Sun overhead at ${Math.abs(lat).toFixed(1)}°${lat >= 0 ? "N" : "S"}, ${Math.abs(lon).toFixed(1)}°${lon >= 0 ? "E" : "W"}<br><span class="credit">Everything to true scale · scroll, pinch or use − to zoom out · Earth: NASA · Stars: Hipparcos · Moon &amp; planets: Astronomy Engine</span>`;
-      if (globeOn) render();
+    }
+
+    function update() {
+      if (animating) return;
+      const now = new Date();
+      step(now);
+      if (mode === "space") {
+        repaint();
+        clockEl.innerHTML = spaceCaption(now);
+        if (globeOn) render();
+      }
     }
 
     // ---------- Zoom ----------
     let repaintTimer = null, rafPending = false;
     function setZoom(z) {
       const [lo, hi] = zoomLimits();
+      if (z > hi && mode === "space" && !animating && state) {
+        // Past the closest space view: hand over to the aerial map at the point in the centre
+        const [lon, lat] = toLonLat(state.f);
+        enterMap([lon, lat]);
+        return;
+      }
       zoom = Math.max(lo, Math.min(hi, z));
       hideInfo();
       if (!rafPending) { rafPending = true; requestAnimationFrame(() => { rafPending = false; render(); }); }
       clearTimeout(repaintTimer);
       repaintTimer = setTimeout(() => { repaint(); render(); }, 140);
     }
-    canvas.addEventListener("wheel", e => { e.preventDefault(); setZoom(zoom * Math.exp(-e.deltaY * 0.0025)); }, { passive: false });
+    const userTook = () => { if (animating) introCancelled = true; };
+    canvas.addEventListener("wheel", e => { e.preventDefault(); userTook(); if (!animating) setZoom(zoom * Math.exp(-e.deltaY * 0.0025)); }, { passive: false });
     const touches = new Map();
     let pinchStart = null;
-    canvas.addEventListener("pointerdown", e => { touches.set(e.pointerId, [e.clientX, e.clientY]); if (touches.size === 2) { const [a, b] = [...touches.values()]; pinchStart = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: zoom }; } });
+    canvas.addEventListener("pointerdown", e => { userTook(); touches.set(e.pointerId, [e.clientX, e.clientY]); if (touches.size === 2) { const [a, b] = [...touches.values()]; pinchStart = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: zoom }; } });
     canvas.addEventListener("pointermove", e => {
       if (!touches.has(e.pointerId)) return;
       touches.set(e.pointerId, [e.clientX, e.clientY]);
-      if (touches.size === 2 && pinchStart) { const [a, b] = [...touches.values()]; setZoom(pinchStart.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinchStart.d); }
+      if (touches.size === 2 && pinchStart && !animating) { const [a, b] = [...touches.values()]; setZoom(pinchStart.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinchStart.d); }
     });
     const endTouch = e => { touches.delete(e.pointerId); if (touches.size < 2) pinchStart = null; };
     canvas.addEventListener("pointerup", endTouch); canvas.addEventListener("pointercancel", endTouch);
     canvas.addEventListener("click", hideInfo);
     canvas.addEventListener("dblclick", () => setZoom(1));
-    document.getElementById("zoom-in").addEventListener("click", () => setZoom(zoom * 4));
-    document.getElementById("zoom-out").addEventListener("click", () => setZoom(zoom / 4));
-    document.getElementById("zoom-reset").addEventListener("click", () => setZoom(1));
+    document.getElementById("zoom-in").addEventListener("click", () => { userTook(); if (mode === "map") map.zoomIn(); else if (!animating) setZoom(zoom * 4); });
+    document.getElementById("zoom-out").addEventListener("click", () => { userTook(); if (mode === "map") map.zoomOut(); else if (!animating) setZoom(zoom / 4); });
+    document.getElementById("zoom-reset").addEventListener("click", () => { userTook(); backToL4(); });
+
+    // ---------- Aerial map (MapLibre, globe projection) ----------
+    const WSU = [-83.0668, 42.3552];    // Wayne State University: Old Main
+    const mapEl = document.getElementById("map");
+    let map = null, mapReady = null, mapSwitching = false;
+
+    function loadScript(src) {
+      return new Promise((res, rej) => { const el = document.createElement("script"); el.src = src; el.onload = res; el.onerror = rej; document.head.appendChild(el); });
+    }
+    function ensureMap() {
+      if (mapReady) return mapReady;
+      mapReady = (window.maplibregl ? Promise.resolve() : loadScript("/vendor/maplibre-gl.js")).then(() => new Promise(res => {
+        mapEl.style.display = "block";
+        map = new maplibregl.Map({
+          container: mapEl,
+          style: {
+            version: 8,
+            projection: { type: "globe" },
+            sky: { "atmosphere-blend": 0 },
+            sources: {
+              earth: { type: "raster", tiles: ["/tiles/bm/{z}/{x}/{y}.jpg"], tileSize: 256, maxzoom: 4, attribution: "NASA Blue Marble" },
+              usgs: { type: "raster", tileSize: 256, maxzoom: 16,
+                      tiles: ["https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}"],
+                      attribution: "USGS The National Map: Orthoimagery" }
+            },
+            layers: [
+              { id: "earth", type: "raster", source: "earth" },
+              { id: "usgs", type: "raster", source: "usgs", minzoom: 5 }
+            ]
+          },
+          center: WSU, zoom: 2, attributionControl: { compact: true }, renderWorldCopies: false, maxZoom: 18.5
+        });
+        // Pointer for Wayne State
+        const pin = document.createElement("div");
+        pin.className = "pin";
+        pin.innerHTML = '<span class="pt"></span><span class="ln"></span>';
+        const btn = document.createElement("button");
+        btn.className = "marker"; btn.textContent = "Wayne State University";
+        btn.addEventListener("click", ev => { ev.stopPropagation(); showInfo({ name: "Wayne State University", kind: "University · Detroit, Michigan", desc: "A public research university in Midtown Detroit, founded in 1868." }, btn); });
+        pin.appendChild(btn);
+        new maplibregl.Marker({ element: pin, anchor: "left", offset: [-4, 0] }).setLngLat(WSU).addTo(map);
+        map.on("zoom", () => {
+          if (mode === "map" && !mapSwitching && !map.isEasing() && map.getZoom() < handoffZoom(map.getCenter().lat) - 0.4) exitMap();
+        });
+        map.on("movestart", hideInfo);
+        map.once("load", () => { map.setProjection({ type: "globe" }); res(map); });
+      }));
+      return mapReady;
+    }
+
+    // MapLibre's globe radius in pixels at zoom z (scaled so the centre matches Web Mercator)
+    const globeRadiusPx = (z, lat) => 512 * Math.pow(2, z) / (2 * Math.PI * Math.cos(lat * RAD));
+    const zoomForRadius = (r, lat) => Math.log2(r * 2 * Math.PI * Math.cos(lat * RAD) / 512);
+    const handoffZoom = lat => zoomForRadius(R0 * 2, lat);
+
+    async function enterMap(lonlat) {
+      if (mode === "map" || mapSwitching) return;
+      mapSwitching = true;
+      await ensureMap();
+      // Match the space view: same centre, same size, same "up"
+      const c = fromLonLat(lonlat[0], lonlat[1]);
+      const n = unit([0, 0, 1].map((z, i) => z - c[2] * c[i]));
+      const north = Math.atan2(dot(n, state.r), dot(n, state.u)) * DEG;
+      mapEl.style.display = "block";
+      map.resize();
+      map.jumpTo({ center: lonlat, zoom: zoomForRadius(R, lonlat[1]), bearing: -north, pitch: 0 });
+      mode = "map";
+      hideInfo();
+      document.getElementById("markers").style.visibility = "hidden";
+      clockEl.innerHTML = MAP_CAPTION;
+      requestAnimationFrame(() => mapEl.classList.add("on"));
+      setTimeout(() => { mapSwitching = false; }, 800);
+      return map;
+    }
+
+    function exitMap(toL4) {
+      if (mode !== "map") return;
+      mapSwitching = true;
+      const c = map.getCenter();
+      viewTarget = fromLonLat(c.lng, c.lat);
+      viewT = toL4 ? 0 : 1;
+      zoom = toL4 ? 1 : globeRadiusPx(map.getZoom(), c.lat) / R0;
+      mode = "space";
+      map.stop();
+      mapEl.classList.remove("on");
+      document.getElementById("markers").style.visibility = "visible";
+      update();
+      setTimeout(() => { if (mode === "space") mapEl.style.display = "none"; mapSwitching = false; }, 750);
+    }
+
+    function backToL4() {
+      if (mode === "map") exitMap(true);
+      viewT = 0; zoom = 1; paintScale = 1;
+      update();
+    }
+
+    // ---------- Intro: from the whole sky down to Wayne State ----------
+    const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    function animate(ms, fn) {
+      return new Promise(res => {
+        const t0 = performance.now();
+        const tick = now => {
+          if (introCancelled) return res(false);
+          const t = Math.min(1, (now - t0) / ms);
+          fn(ease(t));
+          if (t < 1) requestAnimationFrame(tick); else res(true);
+        };
+        requestAnimationFrame(tick);
+      });
+    }
+    function frameAt() { step(new Date()); repaint(); render(); }
+
+    async function runIntro() {
+      // Wait (briefly) for imagery and data
+      const t0 = performance.now();
+      while (!(dayTex && nightTex && stars && sky && moonTex) && performance.now() - t0 < 5000) await new Promise(r => setTimeout(r, 100));
+      if (introCancelled || !sky) return;
+      animating = true; paintScale = 0.5;
+      ensureMap();                                       // start loading the map library in the background
+      const [zMin] = zoomLimits();
+      zoom = zMin; frameAt();
+      clockEl.innerHTML = spaceCaption(new Date());
+      await new Promise(r => setTimeout(r, 1400));       // a moment to take in the sky
+      let ok = !introCancelled && await animate(6000, t => { zoom = Math.exp(Math.log(zMin) * (1 - t)); frameAt(); });
+      if (ok) {
+        viewTarget = fromLonLat(WSU[0], WSU[1]);
+        ok = await animate(3200, t => { viewT = t; zoom = 1 + t; frameAt(); });
+      }
+      animating = false; paintScale = 1;
+      if (!ok) { update(); return; }
+      await enterMap(WSU);
+      if (introCancelled) return;
+      map.flyTo({ center: WSU, zoom: 15.6, bearing: 0, pitch: 0, duration: 9000, curve: 1.1, essential: true });
+    }
 
     let resizeTimer;
-    window.addEventListener("resize", () => { resize(); render(); clearTimeout(resizeTimer); resizeTimer = setTimeout(update, 150); });
+    window.addEventListener("resize", () => { resize(); if (mode === "space" && !animating) render(); clearTimeout(resizeTimer); resizeTimer = setTimeout(update, 150); });
     resize();
     update();
     show(location.hash.slice(1));
@@ -784,6 +963,7 @@
       });
       update();
     }).catch(() => {});
+    if (globeOn && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) runIntro();
     setInterval(update, 30000);  // Earth turns 0.125° every 30 s
   </script>
 </body>
