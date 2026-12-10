@@ -81,6 +81,9 @@
 
     /* Footer with social links */
     footer.site { position: relative; z-index: 1; background: var(--ground); border-top: 1px solid var(--line); padding: 18px 16px 22px; }
+    footer.site .handle { margin: 0 0 8px; text-align: center; font: 500 14px var(--mono); color: var(--text); letter-spacing: .02em; }
+    footer.site .handle span { color: var(--muted); }
+    footer.site.over-space .handle { margin: 0 0 6px; font-size: 12px; text-shadow: 0 1px 8px #000; }
     footer.site ul { list-style: none; margin: 0 auto; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 880px; }
     footer.site a {
       display: inline-block; font: 500 13px var(--mono); color: var(--muted); text-decoration: none;
@@ -90,11 +93,11 @@
     footer.site a:hover, footer.site a:focus-visible { color: var(--sun); border-color: var(--sun); outline: none; }
     footer.site.over-space { position: fixed; left: 0; right: 0; bottom: 0; z-index: 3; background: none; border: 0; padding: 0 16px 12px; }
     footer.site.over-space a { background: rgba(0,0,0,.55); font-size: 12px; padding: 3px 12px; }
-    body.space #clock { bottom: 50px; }
+    body.space #clock { bottom: 72px; }
     @media (max-width: 680px) {
       footer.site ul { gap: 5px; }
       footer.site.over-space a { font-size: 11px; padding: 3px 8px; }
-      body.space #clock { bottom: 82px; font-size: 11px; }
+      body.space #clock { bottom: 102px; font-size: 11px; }
     }
     #map { position: fixed; inset: 0; z-index: 1; opacity: 0; transition: opacity .7s ease; display: none; background: transparent; }
     #map.on { opacity: 1; }
@@ -296,6 +299,7 @@
   </section>
 
   <footer class="site">
+    <p class="handle">@byronfkingii <span>everywhere</span></p>
     <ul aria-label="Social accounts">
       <li><a href="https://github.com/byronfkingii" target="_blank" rel="me noopener">GitHub</a></li>
       <li><a href="https://www.instagram.com/byronfkingii/" target="_blank" rel="me noopener">Instagram</a></li>
