@@ -299,26 +299,29 @@
       const lambda = (L + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) * RAD; // ecliptic longitude
       const eps = (23.439 - 0.0000004 * n) * RAD;                      // axial tilt
       const gmst = norm(280.46061837 + 360.98564736629 * n) * RAD;     // Earth's rotation angle
-      return { lambda, eps, gmst };
+      const au = 1.00014 - 0.01671 * Math.cos(g) - 0.00014 * Math.cos(2 * g); // Earth–Sun distance in AU
+      return { lambda, eps, gmst, au };
     }
     const eclVec = (lon, lat) => [Math.cos(lat) * Math.cos(lon), Math.cos(lat) * Math.sin(lon), Math.sin(lat)];
     const eclToEq = (v, e) => [v[0], v[1] * Math.cos(e) - v[2] * Math.sin(e), v[1] * Math.sin(e) + v[2] * Math.cos(e)];
     const eqToEarth = (v, gmst) => [v[0] * Math.cos(gmst) + v[1] * Math.sin(gmst), -v[0] * Math.sin(gmst) + v[1] * Math.cos(gmst), v[2]];
     const toLonLat = v => [Math.atan2(v[1], v[0]) * DEG, Math.asin(Math.max(-1, Math.min(1, v[2]))) * DEG];
 
-    // Camera: in space, 50° around Earth's orbit from the Sun direction and 12° above the orbital
-    // plane, with the orbit's north straight up — so Earth's real 23.4° tilt shows for today's date.
-    const CAM_OFFSET = -50 * RAD, CAM_LAT = 12 * RAD;
+    // Camera: at the Sun–Earth L4 point. L4 leads Earth by 60° in its orbit and forms an equilateral
+    // triangle with the Sun and Earth, so seen from Earth it lies 60° from the Sun, in the orbital
+    // plane, at the same distance as the Sun. Orbit north is up, so Earth's real 23.4° tilt shows.
+    // At ~147 million km Earth spans ~18 arcseconds, so the parallel (orthographic) view is exact.
+    const CAM_OFFSET = -60 * RAD, CAM_LAT = 0;
 
     function frame(date) {
-      const { lambda, eps, gmst } = astro(date);
+      const { lambda, eps, gmst, au } = astro(date);
       const toEarth = v => unit(eqToEarth(eclToEq(v, eps), gmst));
       const sun = toEarth(eclVec(lambda, 0));
       const f = toEarth(eclVec(lambda + CAM_OFFSET, CAM_LAT));     // toward the camera
       const pole = toEarth([0, 0, 1]);                              // orbit north
       const u = unit(pole.map((p, i) => p - dot(pole, f) * f[i]));  // screen up
       const r = cross(u, f);                                        // screen right
-      return { sun, f, u, r };
+      return { sun, f, u, r, km: au * 149597870.7 };
     }
 
     // ---------- Imagery ----------
@@ -399,11 +402,6 @@
     function render() {
       if (!state) return;
       ctx.clearRect(0, 0, W, H);
-      // Atmosphere glow, brighter on the sunlit side
-      const sx = dot(state.sun, state.r), sy = -dot(state.sun, state.u);
-      const glow = ctx.createRadialGradient(cx + sx * R * 0.2, cy + sy * R * 0.2, R * 0.92, cx, cy, R * 1.14);
-      glow.addColorStop(0, "rgba(110,170,255,0.32)"); glow.addColorStop(1, "rgba(110,170,255,0)");
-      ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(cx, cy, R * 1.14, 0, 2 * Math.PI); ctx.fill();
       if (dayTex && nightTex) {
         ctx.drawImage(globe, cx - R, cy - R, R * 2, R * 2);
       } else {
@@ -417,7 +415,7 @@
       if (dayTex && nightTex) paintGlobe();
       const [lon, lat] = toLonLat(state.sun);
       const t = now.toISOString().slice(11, 16);
-      clockEl.innerHTML = `<span class="dot"></span>Live · sunlight at ${t} UTC · Sun overhead at ${Math.abs(lat).toFixed(1)}°${lat >= 0 ? "N" : "S"}, ${Math.abs(lon).toFixed(1)}°${lon >= 0 ? "E" : "W"}<br><span class="credit">Imagery: NASA Blue Marble &amp; Black Marble</span>`;
+      clockEl.innerHTML = `<span class="dot"></span>Live · ${t} UTC · seen from Sun–Earth L4, ${(state.km / 1e6).toFixed(1)} million km away · Sun overhead at ${Math.abs(lat).toFixed(1)}°${lat >= 0 ? "N" : "S"}, ${Math.abs(lon).toFixed(1)}°${lon >= 0 ? "E" : "W"}<br><span class="credit">Imagery: NASA Blue Marble &amp; Black Marble</span>`;
       if (globeOn) render();
     }
 
