@@ -78,6 +78,24 @@
                   margin-right: 8px; vertical-align: 1px; box-shadow: 0 0 8px var(--sun); }
     #clock .credit { font-size: 11px; color: rgba(239,231,210,.38); }
     #globe { touch-action: none; cursor: grab; }
+
+    /* Footer with social links */
+    footer.site { position: relative; z-index: 1; background: var(--ground); border-top: 1px solid var(--line); padding: 18px 16px 22px; }
+    footer.site ul { list-style: none; margin: 0 auto; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 880px; }
+    footer.site a {
+      display: inline-block; font: 500 13px var(--mono); color: var(--muted); text-decoration: none;
+      border: 1px solid var(--line); border-radius: 999px; padding: 5px 14px;
+      transition: color .15s, border-color .15s;
+    }
+    footer.site a:hover, footer.site a:focus-visible { color: var(--sun); border-color: var(--sun); outline: none; }
+    footer.site.over-space { position: fixed; left: 0; right: 0; bottom: 0; z-index: 3; background: none; border: 0; padding: 0 16px 12px; }
+    footer.site.over-space a { background: rgba(0,0,0,.55); font-size: 12px; padding: 3px 12px; }
+    body.space #clock { bottom: 50px; }
+    @media (max-width: 680px) {
+      footer.site ul { gap: 5px; }
+      footer.site.over-space a { font-size: 11px; padding: 3px 8px; }
+      body.space #clock { bottom: 82px; font-size: 11px; }
+    }
     #map { position: fixed; inset: 0; z-index: 1; opacity: 0; transition: opacity .7s ease; display: none; background: transparent; }
     #map.on { opacity: 1; }
     #map .maplibregl-ctrl-attrib { background: rgba(0,0,0,.55); color: var(--muted); font-family: var(--mono); font-size: 10px; }
@@ -277,6 +295,17 @@
     </div>
   </section>
 
+  <footer class="site">
+    <ul aria-label="Social accounts">
+      <li><a href="https://github.com/byronfkingii" target="_blank" rel="me noopener">GitHub</a></li>
+      <li><a href="https://www.instagram.com/byronfkingii/" target="_blank" rel="me noopener">Instagram</a></li>
+      <li><a href="https://x.com/byronfkingii" target="_blank" rel="me noopener">X</a></li>
+      <li><a href="https://bsky.app/profile/byronfkingii.bsky.social" target="_blank" rel="me noopener">Bluesky</a></li>
+      <li><a href="https://www.tiktok.com/@byronfkingii" target="_blank" rel="me noopener">TikTok</a></li>
+      <li><a href="https://www.threads.com/@byronfkingii" target="_blank" rel="me noopener">Threads</a></li>
+    </ul>
+  </footer>
+
   <script src="/vendor/astronomy.browser.min.js"></script>
   <script>
     // ---------- Tabs ----------
@@ -298,6 +327,8 @@
       globeOn = name === "home";
       canvas.style.display = globeOn ? "block" : "none";
       clockEl.style.display = globeOn ? "block" : "none";
+      document.querySelector("footer.site").classList.toggle("over-space", globeOn);
+      document.body.classList.toggle("space", globeOn);
       document.getElementById("markers").style.display = globeOn ? "block" : "none";
       document.getElementById("zoom").style.display = globeOn ? "flex" : "none";
       const mEl = document.getElementById("map");
