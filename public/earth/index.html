@@ -59,7 +59,7 @@ header,footer{text-shadow:0 1px 3px rgba(0,0,0,.75),0 0 12px rgba(0,0,0,.45)}
 #lyp i{width:10px;height:10px;border-radius:3px;flex:none;margin-left:auto}
 html.embed header{display:none}html.embed footer{top:64px;bottom:auto}
 @media (max-width:700px){html.embed footer{top:60px}}
-</style>
+html.embed .nz{display:none}</style>
 </head>
 <body>
 <div id="v"></div>
@@ -67,7 +67,7 @@ html.embed header{display:none}html.embed footer{top:64px;bottom:auto}
 <div id="ld"><div><span id="lt">Loading elevation and land cover…</span><b></b></div></div>
 <div id="pls"></div>
 
-<div id="tb" role="group" aria-label="Time of day"><button type="button" id="tbp" aria-label="Pause"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1" width="3.5" height="12" rx="1" fill="currentColor"/><rect x="8.5" y="1" width="3.5" height="12" rx="1" fill="currentColor"/></svg></button><input id="tbr" type="range" min="0" max="24" step="0.05" value="0" aria-label="Hour of yesterday, UTC"><output id="tbo" for="tbr">00:00 UTC</output><label class="tbsp"><span class="vh">Playback speed</span><select id="tbs"><option value="60">1 min/s</option><option value="12">5 min/s</option><option value="4">15 min/s</option><option value="2">30 min/s</option><option value="1" selected>1 h/s</option><option value="0.5">2 h/s</option><option value="0.25">4 h/s</option><option value="0.0833">12 h/s</option></select></label></div><nav id="pre" aria-label="Places"></nav><div id="lyp" role="group" aria-label="Layers" hidden></div><footer><em id="alt">Altitude · 20,000 km</em><em id="ct2">Sun, clouds and wind</em><em id="cd2">Currents</em><em>Drag to turn · Scroll to zoom ·</em><details><summary>Sources</summary><span>Elevation and bathymetry: ETOPO1, NOAA NCEI (10′ grid via Fatiando a Terra). Land cover: MODIS MCD12C1 v6.1, NASA. Sheet colours: land-cover averages of NASA Blue Marble imagery. Snow: IMS daily analysis, USNIC/NSIDC, yesterday. Sea ice: NSIDC Sea Ice Index v4, yesterday. Ocean currents: HYCOM ESPC-D-V02 daily surface currents (US Navy/NRL) for the 30 days up to yesterday, cut into four speed ribbons by natural breaks; one day every 2 s. Worldwide close-up: ETOPO 2022 (NOAA NCEI) heights at 1 arc-minute (about 1.8 km) below 1,800 km and at 15 arc-seconds (about 450 m) over land below 350 km, land rounded to 4 m and sea floor to 50 m; land is drawn in Swiss relief style (Imhof-like height tints, slope shading, aerial perspective, rock hachures) but lit by the real Sun for the chosen hour, with layer edges taken from the real heights. Shadows: cast by marching from each point toward the Sun across real ETOPO 2022 heights, about 5 km on the whole globe and 1.8 km in the close-up layer. Rain and snow: NOAA GFS 0.25° hourly precipitation rate and type for yesterday, cut into four sheets at natural breaks (0.1, 0.2, 0.44, 1.1 mm/h, GVF 0.92); rain falls as streaks, snow as flakes.3 to 3.3) around the IGRF geomagnetic poles, shown on the night side only. Ocean: depth bands from ETOPO1 bathymetry shaded from turquoise shallows to ink-blue deeps; ripples drift with the GFS surface wind; foam traces the coastlines. Lakes and rivers: Natural Earth 1:10m; rivers drawn 7–15 km wide so they stay visible, about 2–30 times wider than real. Surface wind: NOAA GFS 0.25° hourly 10 m winds, yesterday, shown as a heat-shimmer ripple that drifts with the wind at true speed relative to the cloud clock and grows from 2 to 18 m/s. Sunlight: Sun position from the J2000 orbital equations (mean anomaly, Bessel-series eccentric anomaly, obliquity, hour angle) for the same hour as the clouds; Rotate spins the Earth on its tilted axis at that clock, with the Sun held still. City lights: NASA VIIRS night lights (via NASA GIBS), smoothed and cut into four sheets of light at natural breaks in apparent brightness (GVF 0.94); each sheet adds its glow to those below and spills light past its edge, and clouds over cities are lit warm from below, about 5 km per pixel worldwide and about 400 m in the close-up areas; the Cities button also offers splatter, pinhole, airbrush, stipple and brush-dab styles. Magnetic poles: NOAA NCEI dip pole positions (IGRF/WMM), 1900–2025. Clouds: NOAA GMGSI hourly infrared mosaic, yesterday, cut into four cloud-top height sheets chosen by natural breaks; one hour every 1.2 s.</span></details></footer>
+<div id="tb" role="group" aria-label="Time of day"><button type="button" id="tbp" aria-label="Pause"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1" width="3.5" height="12" rx="1" fill="currentColor"/><rect x="8.5" y="1" width="3.5" height="12" rx="1" fill="currentColor"/></svg></button><input id="tbr" type="range" min="0" max="24" step="0.05" value="0" aria-label="Hour of yesterday, UTC"><output id="tbo" for="tbr">00:00 UTC</output><label class="tbsp"><span class="vh">Playback speed</span><select id="tbs"><option value="60">1 min/s</option><option value="12">5 min/s</option><option value="4">15 min/s</option><option value="2">30 min/s</option><option value="1" selected>1 h/s</option><option value="0.5">2 h/s</option><option value="0.25">4 h/s</option><option value="0.0833">12 h/s</option></select></label></div><nav id="pre" aria-label="Places"></nav><div id="lyp" role="group" aria-label="Layers" hidden></div><footer><em id="alt">Altitude · 20,000 km</em><em id="ct2">Sun, clouds and wind</em><em id="cd2">Currents</em><em>Drag to turn · <span class=nz>Scroll to zoom ·</span></em><details><summary>Sources</summary><span>Elevation and bathymetry: ETOPO1, NOAA NCEI (10′ grid via Fatiando a Terra). Land cover: MODIS MCD12C1 v6.1, NASA. Sheet colours: land-cover averages of NASA Blue Marble imagery. Snow: IMS daily analysis, USNIC/NSIDC, yesterday. Sea ice: NSIDC Sea Ice Index v4, yesterday. Ocean currents: HYCOM ESPC-D-V02 daily surface currents (US Navy/NRL) for the 30 days up to yesterday, cut into four speed ribbons by natural breaks; one day every 2 s. Worldwide close-up: ETOPO 2022 (NOAA NCEI) heights at 1 arc-minute (about 1.8 km) below 1,800 km and at 15 arc-seconds (about 450 m) over land below 350 km, land rounded to 4 m and sea floor to 50 m; land is drawn in Swiss relief style (Imhof-like height tints, slope shading, aerial perspective, rock hachures) but lit by the real Sun for the chosen hour, with layer edges taken from the real heights. Shadows: cast by marching from each point toward the Sun across real ETOPO 2022 heights, about 5 km on the whole globe and 1.8 km in the close-up layer. Rain and snow: NOAA GFS 0.25° hourly precipitation rate and type for yesterday, cut into four sheets at natural breaks (0.1, 0.2, 0.44, 1.1 mm/h, GVF 0.92); rain falls as streaks, snow as flakes.3 to 3.3) around the IGRF geomagnetic poles, shown on the night side only. Ocean: depth bands from ETOPO1 bathymetry shaded from turquoise shallows to ink-blue deeps; ripples drift with the GFS surface wind; foam traces the coastlines. Lakes and rivers: Natural Earth 1:10m; rivers drawn 7–15 km wide so they stay visible, about 2–30 times wider than real. Surface wind: NOAA GFS 0.25° hourly 10 m winds, yesterday, shown as a heat-shimmer ripple that drifts with the wind at true speed relative to the cloud clock and grows from 2 to 18 m/s. Sunlight: Sun position from the J2000 orbital equations (mean anomaly, Bessel-series eccentric anomaly, obliquity, hour angle) for the same hour as the clouds; Rotate spins the Earth on its tilted axis at that clock, with the Sun held still. City lights: NASA VIIRS night lights (via NASA GIBS), smoothed and cut into four sheets of light at natural breaks in apparent brightness (GVF 0.94); each sheet adds its glow to those below and spills light past its edge, and clouds over cities are lit warm from below, about 5 km per pixel worldwide and about 400 m in the close-up areas; the Cities button also offers splatter, pinhole, airbrush, stipple and brush-dab styles. Magnetic poles: NOAA NCEI dip pole positions (IGRF/WMM), 1900–2025. Clouds: NOAA GMGSI hourly infrared mosaic, yesterday, cut into four cloud-top height sheets chosen by natural breaks; one hour every 1.2 s.</span></details></footer>
 <div class="bar" hidden>
 <button id="st">Infrared data</button>
 <button id="pp" aria-pressed="true">Layered paper</button>
@@ -251,13 +251,21 @@ vec3 SDIR(vec3 p){vec3 n=normalize(p);float lo=atan(n.x,n.z);vec3 E=vec3(cos(lo)
 const vec4 T=vec4(0.05,0.138,0.266,0.447);
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n2(vec2 p){vec2 i=floor(p),q=fract(p);q=q*q*(3.0-2.0*q);return mix(mix(h(i),h(i+vec2(1,0)),q.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),q.x),q.y);}
-float tap(float i,vec2 uv){float c=mod(i,4.0),r=floor(i/4.0);float x=fract(uv.x);x=clamp(x,0.6/1024.0,1.0-0.6/1024.0);float y=clamp(uv.y,0.6/512.0,1.0-0.6/512.0);
-return texture2D(at,vec2((c+x)/4.0,1.0-(r+1.0-y)/6.0)).r;}
+float n2p(vec2 p,float px){vec2 i=floor(p),q=fract(p);q=q*q*(3.0-2.0*q);float a=mod(i.x,px),b=mod(i.x+1.0,px);return mix(mix(h(vec2(a,i.y)),h(vec2(b,i.y)),q.x),mix(h(vec2(a,i.y+1.0)),h(vec2(b,i.y+1.0)),q.x),q.y);}
+vec4 AT(sampler2D t,float i,vec2 uv,float N,float M,float C,float Rw){float c=mod(i,C),r=floor(i/C);
+vec2 p=vec2(fract(uv.x)*N-0.5,clamp(uv.y,0.0,1.0)*M-0.5),k=floor(p),f=p-k;f=f*f*(3.0-2.0*f);
+float x0=mod(k.x+N,N),x1=mod(k.x+1.0,N),y0=clamp(k.y,0.0,M-1.0),y1=clamp(k.y+1.0,0.0,M-1.0);
+vec2 s=vec2(1.0/(N*C),1.0/(M*Rw));
+#define TX(X,Y) texture2D(t,vec2((c*N+X+0.5)*s.x,1.0-((r+1.0)*M-(Y+0.5))*s.y))
+return mix(mix(TX(x0,y0),TX(x1,y0),f.x),mix(TX(x0,y1),TX(x1,y1),f.x),f.y);
+#undef TX
+}
+float tap(float i,vec2 uv){return AT(at,i,uv,1024.0,512.0,4.0,6.0).r;}
 float dens(vec2 uv){float i0=floor(f),i1=mod(i0+1.0,24.0),w=fract(f);
 float d=mix(tap(i0,uv),tap(i1,uv),w);
-return d+0.006*(n2(uv*vec2(260.0,130.0))-0.5);}
+return d+0.006*(n2p(uv*vec2(260.0,130.0),260.0)-0.5);}
 vec4 cov(float d,float e){return smoothstep(T-e,T+e,vec4(d));}
-vec3 ptap(float i,vec2 uv){float c=mod(i,4.0),r=floor(i/4.0);float x=clamp(fract(uv.x),0.6/1024.0,1.0-0.6/1024.0),y=clamp(uv.y,0.6/512.0,1.0-0.6/512.0);return texture2D(pa,vec2((c+x)/4.0,1.0-(r+1.0-y)/6.0)).rgb;}
+vec3 ptap(float i,vec2 uv){return AT(pa,i,uv,1024.0,512.0,4.0,6.0).rgb;}
 vec3 PQ(vec2 uv){float i0=floor(f),i1=mod(i0+1.0,24.0);return mix(ptap(i0,uv),ptap(i1,uv),fract(f));}
 const vec4 PTH=vec4(0.0632,0.0894,0.1327,0.2098);
 float lev(float d,float e){vec4 c=cov(d,e);return c.x+c.y+c.z+c.w;}
@@ -273,7 +281,7 @@ col=mix(col,vec3(0.988),c.w);al=mix(al,0.97,c.w);
 float L=lev(d,e)*lyc.x;
 float sd=clamp(lev(dens(vU+nw*2.5),e)-L,0.0,1.0)*0.6+clamp(lev(dens(vU+nw*5.0),e)-L,0.0,1.0)*0.4;
 float rim=clamp(L-lev(dens(vU+nw*0.9),e),0.0,1.0);
-float gr=1.0+0.05*(h(floor(vU*vec2(4096.0,2048.0)))-0.5);
+float gr=1.0+0.04*(h(floor(gl_FragCoord.xy))-0.5);
 if(pc.x>0.002){float sn=smoothstep(0.3,0.7,pq.g),fzr=smoothstep(0.3,0.7,pq.b)*(1.0-sn);
 vec3 rc=mix(vec3(0.62,0.68,0.76),vec3(0.30,0.38,0.52),pL/4.0),scn=mix(vec3(0.96,0.97,0.99),vec3(0.82,0.86,0.94),pL/4.0);
 vec3 pcol=mix(mix(rc,scn,sn),vec3(0.86,0.70,0.80),fzr);vec2 q=gl_FragCoord.xy;
@@ -333,18 +341,27 @@ float k1=1.0-smoothstep(dk*0.95-0.12,dk*0.95+0.12,l1),k2=1.0-smoothstep((dk-0.5)
 return mix(vec3(1.0),mix(nc,day,lit),sOn);}
 vec3 SDIR(vec3 p){vec3 n=normalize(p);float lo=atan(n.x,n.z);vec3 E=vec3(cos(lo),0.0,-sin(lo)),N=cross(n,E);vec2 h=vec2(dot(sD,E),dot(sD,N));float m=length(h);vec2 d=m>1e-4?h/m:vec2(-0.7071,0.7071);d=normalize(mix(vec2(-0.7071,0.7071),d,sOn)+vec2(1e-5));return vec3(d*1.4142,mix(1.0,smoothstep(0.03,0.35,m),sOn));}
 uniform sampler2D lc,lcol,cr,pal,ca,wa,wt;uniform float tm,df,wf;uniform vec4 th;varying vec2 vU;varying vec3 vN;
-vec4 TP(float i,vec2 uv){float c=mod(i,4.0),r=floor(i/4.0);float x=clamp(fract(uv.x),0.6/1024.0,1.0-0.6/1024.0),y=clamp(uv.y,0.6/512.0,1.0-0.6/512.0);return texture2D(ca,vec2((c+x)/4.0,1.0-(r+1.0-y)/8.0));}
+vec4 AT(sampler2D t,float i,vec2 uv,float N,float M,float C,float Rw){float c=mod(i,C),r=floor(i/C);
+vec2 p=vec2(fract(uv.x)*N-0.5,clamp(uv.y,0.0,1.0)*M-0.5),k=floor(p),f=p-k;f=f*f*(3.0-2.0*f);
+float x0=mod(k.x+N,N),x1=mod(k.x+1.0,N),y0=clamp(k.y,0.0,M-1.0),y1=clamp(k.y+1.0,0.0,M-1.0);
+vec2 s=vec2(1.0/(N*C),1.0/(M*Rw));
+#define TX(X,Y) texture2D(t,vec2((c*N+X+0.5)*s.x,1.0-((r+1.0)*M-(Y+0.5))*s.y))
+return mix(mix(TX(x0,y0),TX(x1,y0),f.x),mix(TX(x0,y1),TX(x1,y1),f.x),f.y);
+#undef TX
+}
+vec4 TP(float i,vec2 uv){return AT(ca,i,uv,1024.0,512.0,4.0,8.0);}
 vec4 CQ(vec2 uv){float i0=floor(df),i1=mod(i0+1.0,30.0);return mix(TP(i0,uv),TP(i1,uv),fract(df));}
 float RL(vec2 uv){float s=CQ(uv).b*2.0;return dot(step(th,vec4(s)),vec4(1.0));}
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n2(vec2 p){vec2 i=floor(p),q=fract(p);q=q*q*(3.0-2.0*q);return mix(mix(h(i),h(i+vec2(1,0)),q.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),q.x),q.y);}
+float n2p(vec2 p,float px){vec2 i=floor(p),q=fract(p);q=q*q*(3.0-2.0*q);float a=mod(i.x,px),b=mod(i.x+1.0,px);return mix(mix(h(vec2(a,i.y)),h(vec2(b,i.y)),q.x),mix(h(vec2(a,i.y+1.0)),h(vec2(b,i.y+1.0)),q.x),q.y);}
 float G(vec2 uv){return texture2D(lc,uv).r*17.0;}
 vec3 P(float L){return texture2D(pal,vec2((L+0.5)/17.0,0.5)).rgb;}
 float K(vec2 uv){vec3 c=texture2D(cr,uv).rgb;float ci=c.r*100.0;return c.g>0.5?4.0:(ci>85.0?3.0:(ci>50.0?2.0:(ci>15.0?1.0:0.0)));}
 float h3(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
 float n3(vec3 p){vec3 i=floor(p),q=fract(p);q=q*q*(3.0-2.0*q);
 return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),q.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),q.x),q.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),q.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),q.x),q.y),q.z);}
-vec2 WT(float i,vec2 uv){float c=mod(i,4.0),r=floor(i/4.0);float x=clamp(fract(uv.x),0.6/512.0,1.0-0.6/512.0),y=clamp(uv.y,0.6/256.0,1.0-0.6/256.0);return (texture2D(wa,vec2((c+x)/4.0,1.0-(r+1.0-y)/6.0)).rg-0.5)*64.0;}
+vec2 WT(float i,vec2 uv){return (AT(wa,i,uv,512.0,256.0,4.0,6.0).rg-0.5)*64.0;}
 vec2 WQ(vec2 uv){float i0=floor(wf),i1=mod(i0+1.0,24.0);return mix(WT(i0,uv),WT(i1,uv),fract(wf));}
 float wsh=0.0;
 uniform sampler2D nl,nl2,eh;uniform float cS;uniform vec4 ly;
@@ -353,7 +370,7 @@ float HS(vec2 uv){return EH(uv);}
 float CASTG(vec2 uv,vec2 dir){float se=dot(normalize(vL),sD);if(se<=0.0||sOn<0.5)return 0.0;float tE=se/sqrt(max(1.0-se*se,1e-6));
 float cl=max(cos((uv.y-0.5)*3.14159265),0.05);vec2 mu=vec2(40030174.0*cl,20015087.0);float h0=HS(uv)+25.0,d=3000.0,sh=0.0;
 for(int k=0;k<20;k++){float hs=HS(uv+dir*d/mu),nd=h0+d*tE;sh=max(sh,smoothstep(nd-40.0,nd+150.0+0.035*d,hs));d*=1.32;}
-return sh*sOn;}
+return sh*sOn*smoothstep(0.0,0.07,se);}
 vec3 REAL(float I){vec3 c=mix(vec3(1.0,0.55,0.18),vec3(1.0,0.84,0.58),smoothstep(0.08,0.6,I));c=mix(c,vec3(1.0,0.97,0.9),smoothstep(0.65,1.0,I));return c*I*1.45;}
 const vec4 CT=vec4(0.04,0.153,0.333,0.576);
 float LV4(float f,float e){vec4 c=smoothstep(CT-e,CT+e,vec4(f));return c.x+c.y+c.z+c.w;}
@@ -396,14 +413,14 @@ vec3 fv=(w.x*E+w.y*N)*4.7e-4;float PP=4.0,p0=mod(tm,PP),p1=mod(tm+0.5*PP,PP),bw=
 float rp=mix(RP(S-fv*p0),RP(S-fv*p1),bw);
 vec2 dr=ws>0.01?vec2(w.x/max(cl,0.15),w.y*2.0)/ws:vec2(0.0);
 uv+=dr*(rp-0.35)*0.0009*am;wsh=am*rp;}
-vec2 uw=uv+(vec2(n2(uv*vec2(300.0,150.0)),n2(uv*vec2(300.0,150.0)+7.3))-0.5)*0.0016;
+vec2 uw=uv+(vec2(n2p(uv*vec2(300.0,150.0),300.0),n2p(uv*vec2(300.0,150.0)+7.3,300.0))-0.5)*0.0016;
 float g=G(uw),L=clamp(floor(g),0.0,16.0),e=max(fwidth(g),0.0001);
 float t=clamp(fract(g)/(e*1.2),0.0,1.0);
 vec3 c=mix(P(max(L-1.0,0.0)),P(L),t);
 if(L>=8.0)c=mix(c,texture2D(lcol,uw).rgb,0.3);
 if(L>=8.0){float sd=(texture2D(wt,uw).r-0.5)*16.0,ew=clamp(fwidth(sd),0.05,1.5),wm=clamp(0.5-sd/ew,0.0,1.0);
 if(wm>0.0){float sl=(texture2D(wt,uw+SK.xy*vec2(0.92/4096.0,0.92/2048.0)).r-0.5)*16.0;
-vec3 lw=mix(P(7.0),vec3(0.46,0.72,0.88),0.18)*(1.0+(n2(uv*vec2(900.0,450.0))-0.5)*0.05);
+vec3 lw=mix(P(7.0),vec3(0.46,0.72,0.88),0.18)*(1.0+(n2p(uv*vec2(900.0,450.0),900.0)-0.5)*0.05);
 c=mix(c,lw,wm);occ+=wm*smoothstep(-0.2,0.9,sl);}}
 float br=1.0,rl=0.0,rsh=0.0;
 if(L<8.0){vec4 q=CQ(uv);vec2 vel=(q.rg-0.5)*4.0;float lat=(uv.y-0.5)*3.14159265;
@@ -412,7 +429,7 @@ float PP=3.0,p0=mod(tm,PP),p1=mod(tm+0.5*PP,PP),wv=abs(p0/PP-0.5)*2.0;
 float l=mix(CQ(uv-fl*p0).a,CQ(uv-fl*p1).a,wv);l=(l-0.5)*2.0;
 float sp=q.b*2.0,es=max(fwidth(sp),0.004);vec4 cv4=smoothstep(th-es,th+es,vec4(sp));rl=dot(cv4,vec4(1.0));
 c=mix(c,vec3(0.46,0.72,0.88),0.16*rl*ly.y);
-br=1.0+l*(0.16+0.05*rl)*ly.y+(n2(uv*vec2(160.0,80.0))-0.5)*0.04;
+br=1.0+l*(0.16+0.05*rl)*ly.y+(n2p(uv*vec2(160.0,80.0),160.0)-0.5)*0.04;
 float R0=RL(uw);vec2 nw2=SK.xy*vec2(1.0/1024.0,1.0/512.0);
 for(int i=1;i<=4;i++){float fi=float(i);float d=RL(uw+nw2*fi*0.9)-R0;if(d>0.0)rsh+=(0.45-0.08*fi)*min(2.0,d);}
 occ+=rsh;if(R0>0.0&&RL(uw+nw2*0.7)<R0)lip=1.0;
@@ -421,14 +438,14 @@ wc=mix(wc,vec3(0.52,0.84,0.80),smoothstep(7.82,7.97,g));c=mix(c,wc,0.72);
 vec2 wq=WQ(vU);float wsp=length(wq);vec2 wd=wsp>0.3?normalize(vec2(wq.x/max(cos(lat),0.2),wq.y*2.0)):vec2(1.0,0.0);
 vec2 rq=uv*vec2(2200.0,1100.0)-wd*tm*0.9,rq2=uv*vec2(5200.0,2600.0)-wd*tm*1.6+vec2(3.1,7.7);
 float fz1=1.0-smoothstep(0.25,0.8,max(fwidth(rq.x),fwidth(rq.y))),fz2=1.0-smoothstep(0.25,0.8,max(fwidth(rq2.x),fwidth(rq2.y)));
-float rr=1.0-abs(2.0*(0.6*mix(0.5,n2(rq),fz1)+0.4*mix(0.5,n2(rq2+vec2(tm*0.05)),fz2))-1.0);rr=mix(0.5,rr,fz1);float wk=smoothstep(1.5,12.0,wsp);
+float rr=1.0-abs(2.0*(0.6*mix(0.5,n2p(rq,2200.0),fz1)+0.4*mix(0.5,n2p(rq2+vec2(tm*0.05),5200.0),fz2))-1.0);rr=mix(0.5,rr,fz1);float wk=smoothstep(1.5,12.0,wsp);
 float dy=sOn>0.5?smoothstep(0.0,0.25,dot(normalize(vL),sD)):1.0;
 c*=1.0-0.07*wk*(1.0-rr);c+=vec3(0.85,0.93,1.0)*pow(rr,7.0)*(0.05+0.2*wk)*dy;
 float n1=0.0,n2c=0.0,rA=0.9+0.25*sin(tm*1.1),rB=2.3+0.45*sin(tm*1.1+1.6);
 for(int k=0;k<6;k++){float an=float(k)*1.0472+0.4;vec2 o=vec2(cos(an)/4096.0,sin(an)/2048.0);n1+=step(8.0,G(uw+o*rA));n2c+=step(8.0,G(uw+o*rB));}
-float fb=smoothstep(0.42,0.62,n2(uv*vec2(3000.0,1500.0)+vec2(tm*0.25,0.0)));
+float fb=smoothstep(0.42,0.62,n2p(uv*vec2(3000.0,1500.0)+vec2(tm*0.25,0.0),3000.0));
 float fo=max(min(n1,1.0),0.45*min(n2c,1.0)*fb)*(0.75+0.25*fb);c=mix(c,vec3(0.95,0.97,0.98),fo*0.85);}
-c*=vec3(1.0+(n2(uv*vec2(200.0,100.0)+11.0)-0.5)*0.06,1.0+(n2(uv*vec2(200.0,100.0)+31.0)-0.5)*0.06,1.0+(n2(uv*vec2(200.0,100.0)+51.0)-0.5)*0.06);
+c*=vec3(1.0+(n2p(uv*vec2(200.0,100.0)+11.0,200.0)-0.5)*0.06,1.0+(n2p(uv*vec2(200.0,100.0)+31.0,200.0)-0.5)*0.06,1.0+(n2p(uv*vec2(200.0,100.0)+51.0,200.0)-0.5)*0.06);
 c=mix(c,vec3(0.949,0.925,0.878),0.08);
 vec2 nw=SK.xy*vec2(1.0/4096.0,1.0/2048.0);
 float s=0.0;
@@ -445,20 +462,20 @@ c=mix(c,ic,ia);
 float Kc=K(uw),ks=0.0;
 for(int i=1;i<=5;i++){float fi=float(i);float d=K(uw+nw*fi*1.1)-Kc;if(d>0.0)ks+=(0.5-0.09*fi)*min(2.0,d);}
 occ+=ks;if(Kc>0.0&&K(uw+nw*0.8)<Kc)lip=1.0;
-float gr=1.0+(h(floor(uv*vec2(8192.0,4096.0)))-0.5)*0.05+(n2(uv*vec2(5000.0,2500.0))-0.5)*0.05;
+float gr=1.0+(h(floor(gl_FragCoord.xy))-0.5)*0.04+(n2p(uv*vec2(5000.0,2500.0),5000.0)-0.5)*0.05;
 float f=br*(1.0+0.06*lip*SK.z)*(1.0+0.13*wsh*wsh-0.03*wsh);
 c*=mix(vec3(1.0),vec3(0.62,0.66,0.76),CASTG(uw,normalize(SK.xy)));
 vec3 o=min(c*f*gr,vec3(1.0))*SUN(vL);float nt=NIGHT(vL);if(nt>0.002&&ly.z>0.5){if(cS>5.5){float cf=texture2D(nl2,vU).a;o+=(CITY(cf,max(fwidth(cf)*0.8,0.002))+HALO(vU)*0.2)*nt;}else if(cS>4.5){o+=(texture2D(nl2,vU).rgb*0.8+HALO(vU)*0.25)*nt;}else{vec4 lt=LIGHTS(vU,0.0);o=mix(o,lt.rgb*gr,lt.a*nt*0.95);}}
 gl_FragColor=vec4(o,1.0);}`;
 
-const RE=6371000,MINALT=60/RE,MAXD=9,_inv=new THREE.Matrix4(),_d=new THREE.Vector3();let ground=1,lastAltTxt='';
+const RE=6371000,MINALT=60/RE,MAXD=9,LOCKA=EMBED?6836e3/RE:0,_inv=new THREE.Matrix4(),_d=new THREE.Vector3();let ground=1,lastAltTxt='';
 function groundAt(){_d.copy(camera.position).normalize();_inv.copy(globe.matrixWorld).invert();_d.transformDirection(_inv);
 const v=Math.acos(Math.max(-1,Math.min(1,_d.y)))/Math.PI,u=((Math.atan2(_d.x,_d.z)/(2*Math.PI)+0.5)%1+1)%1,P=geo.attributes.position.array;
 const ix=Math.round(u*1440),iy=Math.round(v*720);let m=1;
 for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const y=Math.min(720,Math.max(0,iy+a)),x=((ix+b)%1441+1441)%1441,k=(y*1441+x)*3;m=Math.max(m,Math.hypot(P[k],P[k+1],P[k+2]))}return m}
 let zT=null,zLast=0;
 function zoomBy(k){if(typeof fly!=='undefined'&&fly){fly=null;controls.enableDamping=true}ground=groundAt();const cur=Math.log(Math.max(camera.position.length()-ground,MINALT));
-if(zT===null){zT=cur;zLast=performance.now()-16}zT=Math.min(Math.max(zT+Math.log(k),Math.log(MINALT)),Math.log(MAXD-ground));controls.autoRotate=false}
+if(zT===null){zT=cur;zLast=performance.now()-16}zT=LOCKA?Math.log(LOCKA):Math.min(Math.max(zT+Math.log(k),Math.log(MINALT)),Math.log(MAXD-ground));controls.autoRotate=false}
 function zoomStep(){if(zT===null)return;const now=performance.now(),dt=Math.min(0.1,Math.max(0.001,(now-zLast)/1000));zLast=now;ground=groundAt();
 const cur=Math.log(Math.max(camera.position.length()-ground,MINALT)),nl=still?zT:cur+(zT-cur)*(1-Math.exp(-dt*9));
 camera.position.setLength(ground+Math.exp(nl));if(Math.abs(zT-nl)<0.002)zT=null}
@@ -501,7 +518,7 @@ if(ll.x>0.0&&ll.y>0.0&&ll.x<1.0&&ll.y<1.0){float a=texture2D(ah,ll).r*4900.0;if(
 float CAST(float z0,vec2 dir,vec2 mu){float se=dot(normalize(vL),sD);if(se<=0.0||sOn<0.5)return 0.0;float tE=se/sqrt(max(1.0-se*se,1e-6));
 float px=mu.y/ts,h0=z0+0.4*px*tE+2.0,d=1.6*px,sh=0.0;
 for(int k=0;k<26;k++){float hs=HT(vT+dir*d/mu),nd=h0+d*tE;sh=max(sh,smoothstep(nd-0.15*px,nd+0.5*px+0.01*d,hs));d*=1.3;}
-return sh*sOn;}
+return sh*sOn*smoothstep(0.0,0.07,se);}
 vec3 IMH(float z){vec3 c=vec3(0.55,0.63,0.49);c=mix(c,vec3(0.64,0.68,0.52),smoothstep(250.0,600.0,z));c=mix(c,vec3(0.74,0.74,0.59),smoothstep(700.0,1100.0,z));
 c=mix(c,vec3(0.82,0.79,0.66),smoothstep(1200.0,1600.0,z));c=mix(c,vec3(0.88,0.85,0.75),smoothstep(1700.0,2200.0,z));c=mix(c,vec3(0.93,0.91,0.86),smoothstep(2500.0,3200.0,z));return mix(c,vec3(0.97,0.96,0.95),smoothstep(3500.0,4200.0,z));}
 vec3 REAL(float I){vec3 c=mix(vec3(1.0,0.55,0.18),vec3(1.0,0.84,0.58),smoothstep(0.08,0.6,I));c=mix(c,vec3(1.0,0.97,0.9),smoothstep(0.65,1.0,I));return c*I*1.45;}
@@ -761,7 +778,7 @@ const aurora=new THREE.Mesh(new THREE.SphereGeometry(1.0175,256,128),auM);aurora
 function wxStep(){ptmU.value=performance.now()/1000;const k=cFrame/3,i0=Math.floor(k)%8,i1=(i0+1)%8,w=k-Math.floor(k);auM.uniforms.kp.value=KP[i0]*(1-w)+KP[i1]*w;aurora.visible=paper&&!!LY.aurora;lyU.value.set(LY.wind,LY.currents,LY.lights,0);lycU.value.set(LY.clouds,LY.precip);
 const cl0=!!clouds.material.uniforms.at.value&&globe.visible;clouds.visible=cl0&&!!(LY.clouds||LY.precip);cloudSh.visible=cl0&&!!(LY.clouds&&LY.cloudsh);if(globe.visible)pg.visible=!!LY.poles;
 const alt=camera.position.length()-ground;fiM.uniforms.zs.value=Math.min(4,Math.max(0.8,Math.pow(0.3/Math.max(alt,0.002),0.3)))*devicePixelRatio}
-const PLACES=[['Globe',0,-40,21000]];
+const PLACES=[['Globe',0,-40,LOCKA?6836:21000]];
 const lyp=document.getElementById('lyp'),LYDEF=[['Weather'],['clouds','Clouds','#e6e8ec'],['cloudsh','Cloud shadows','#5a5f69'],['precip','Rain and snow','#7f93b0'],['wind','Wind ripples','#c9d6e6'],['Ocean'],['currents','Currents','#5fa9c9'],['Night and events'],['lights','City lights','#ffb050'],['aurora','Aurora','#3fe08f'],['Guides'],['poles','Poles','#f4f2ec']];
 lyp.innerHTML=LYDEF.map(d=>d.length===1?'<small>'+d[0]+'</small>':'<label><input type="checkbox" data-k="'+d[0]+'"'+(LY[d[0]]?' checked':'')+'>'+d[1]+'<i style="background:'+d[2]+'"></i></label>').join('');
 lyp.addEventListener('change',e=>{const k=e.target.dataset.k;if(k){LY[k]=e.target.checked?1:0;const cs=lyp.querySelector('[data-k=cloudsh]');cs.disabled=!LY.clouds;cs.parentNode.style.opacity=LY.clouds?'':'.45'}});
@@ -813,7 +830,7 @@ const nu=2*Math.atan2(Math.sqrt(1+e)*Math.sin(E/2),Math.sqrt(1-e)*Math.cos(E/2))
 lonRot=-(-(TAU*(t-Math.floor(t))+wrap(M+w-alpha))-Math.PI/2);spin.rotation.y=0;tiltG.quaternion.setFromAxisAngle(new THREE.Vector3(0,1,0),lonRot)}
 
 function size(){const W=innerWidth,H=innerHeight>200?innerHeight:innerWidth;renderer.setSize(W,H);camera.aspect=W/H;
-camera.position.setLength(Math.max(4.3,1.15/(Math.tan(15/DEG)*W/H)));camera.updateProjectionMatrix()}
+camera.position.setLength(LOCKA?1+LOCKA:Math.max(4.3,1.15/(Math.tan(15/DEG)*W/H)));camera.updateProjectionMatrix()}
 size();addEventListener('resize',size);
 (function loop(ms){requestAnimationFrame(loop);
 sunStep();

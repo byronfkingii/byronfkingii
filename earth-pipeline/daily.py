@@ -63,6 +63,12 @@ def regrid_latlon(lat, lon, W, H):
 
 
 # ----------------------------------------------------------------- clouds (GMGSI)
+def wblur(a, sig):
+    """Gaussian blur that wraps around in longitude (columns), so 180 W and 180 E match."""
+    p = int(4 * sig) + 2
+    return cv2.GaussianBlur(np.pad(a, ((0, 0), (p, p)), mode='wrap'), (0, 0), sig)[:, p:-p]
+
+
 def clouds():
     import netCDF4 as nc
     W, H = 1024, 512
@@ -80,13 +86,15 @@ def clouds():
         files.append(dst)
     d0 = nc.Dataset(files[0]); lat = d0['lat'][:, 2500].astype(np.float64); lon = d0['lon'][1500, :].astype(np.float64)
     lonu = np.degrees(np.unwrap(np.radians(lon)))
+    lonu = np.concatenate([lonu[-8:] - 360, lonu, lonu[:8] + 360])     # wrap the source grid at the date line
     glat = 90 - (np.arange(H) + 0.5) * 180 / H; glon = -180 + (np.arange(W) + 0.5) * 360 / W
     ri = np.interp(-glat, -lat, np.arange(len(lat)), left=-1, right=-1)
-    gl2 = np.where(glon < lonu[0], glon + 360, glon); ci = np.interp(gl2, lonu, np.arange(len(lon)))
+    gl2 = np.where(glon < lonu[8], glon + 360, glon); ci = np.interp(gl2, lonu, np.arange(len(lonu)))
     MX, MY = np.meshgrid(ci.astype(np.float32), ri.astype(np.float32))
     F = []
     for f in files:
         z = np.nan_to_num(nc.Dataset(f)['data'][0].filled(np.nan).astype(np.float32), nan=0)
+        z = np.concatenate([z[:, -8:], z, z[:, :8]], 1)
         z = cv2.GaussianBlur(z, (0, 0), 2.0)
         g = cv2.remap(z, MX, MY, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0); g[ri < 0] = 0
         F.append(g)
@@ -95,8 +103,8 @@ def clouds():
     loc = (hrs[:, None] + glon[None, :] / 15.0) % 24
     day = (loc >= 7) & (loc < 19)
     Fd = np.where(day[:, None, :], F, np.nan); Fn = np.where(~day[:, None, :], F, np.nan)
-    cd = cv2.GaussianBlur(np.nan_to_num(np.nanpercentile(Fd, 5, axis=0)), (0, 0), 3)
-    cn = cv2.GaussianBlur(np.nan_to_num(np.nanpercentile(Fn, 5, axis=0)), (0, 0), 3)
+    cd = wblur(np.nan_to_num(np.nanpercentile(Fd, 5, axis=0)), 3)
+    cn = wblur(np.nan_to_num(np.nanpercentile(Fn, 5, axis=0)), 3)
     wd = np.clip(0.5 + 0.75 * np.cos((loc - 13) / 24 * 2 * np.pi), 0, 1)
     ref = wd[:, None, :] * cd[None] + (1 - wd[:, None, :]) * cn[None]
     S = np.clip(F - ref - 0.25 * np.abs(cd - cn)[None], 0, None) * valid[None]
