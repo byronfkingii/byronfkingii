@@ -813,7 +813,13 @@ _sv.copy(sDU.value).transformDirection(globe.matrixWorld);const W=innerWidth,T=-
 for(const ny of [0]){let lo=-1,hi=1;const dl=ddAt(lo,ny),dh=ddAt(hi,ny);if(dl===null||dh===null||dl>T||dh<T)continue;
 for(let k=0;k<20;k++){const m=(lo+hi)/2,d=ddAt(m,ny);if(d===null)break;if(d<T)lo=m;else hi=m}best=Math.min(best,lo)}
 np.style.width=(best<1?Math.round((best+1)/2*W):Math.round(W/2))+'px'}
-function spiStep(){npStep();if(!spi.on)return;const now=performance.now(),dt=Math.min(0.1,(now-spi.last)/1000);spi.last=now;spi.t+=still?0:dt;
+let npF=0,npRow=null;
+function npMeasure(){const np=document.getElementById('np');if(!np||!np.classList.contains('on')||(npF++%6))return;
+const gl=renderer.getContext(),cv=renderer.domElement,w=cv.width,y=Math.floor(cv.height/2);if(!npRow||npRow.length!==w*4)npRow=new Uint8Array(w*4);
+gl.readPixels(0,y,w,1,gl.RGBA,gl.UNSIGNED_BYTE,npRow);const L=new Float32Array(w);for(let x=0;x<w;x++)L[x]=0.3*npRow[x*4]+0.55*npRow[x*4+1]+0.15*npRow[x*4+2];
+const k=Math.max(4,Math.round(w/60));let acc=0,edge=-1;for(let x=0;x<w;x++){acc+=L[x];if(x>=k)acc-=L[x-k];if(x>=k&&acc/k>62){edge=x-k;break}}
+if(edge>0)np.style.width=Math.round(edge/w*innerWidth)+'px'}
+function spiStep(){if(!spi.on)return;const now=performance.now(),dt=Math.min(0.1,(now-spi.last)/1000);spi.last=now;spi.t+=still?0:dt;
 const legT=180/spi.BAND*spi.TURN,ph=(spi.t/legT)%2,lat=88-176*(ph<1?ph:2-ph),lon=spi.lon0+spi.t*360/spi.TURN;
 const d=camera.position.length();_cv.copy(dirOf(lat,lon)).transformDirection(globe.matrixWorld);camera.position.copy(_cv).multiplyScalar(d);camera.lookAt(0,0,0)}
 renderer.domElement.addEventListener('pointerdown',()=>{if(spi.on)setSpi(false)});
@@ -876,7 +882,7 @@ sunStep();
 if(interior){wedge.updateMatrixWorld(true);pA.copy(LA).applyMatrix4(wedge.matrixWorld);pB.copy(LB).applyMatrix4(wedge.matrixWorld)}
 if(!still){cFrame=tPlay?((ms/1000/SPH+tOff)%24+24)%24:tHold;tbSync();paperMat.uniforms.tm.value=ms/1000;const dd=(ms/1000/2)%30;paperMat.uniforms.df.value=dd;const di=Math.floor(dd);if(di!==lastD){lastD=di;const de=document.getElementById('cd2');if(de){const dt=CUR[di]||new Date(DATE.getTime()-(29-di)*864e5);de.textContent='Currents · '+dt.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})}}}paperMat.uniforms.wf.value=cFrame;clouds.material.uniforms.f.value=cFrame;cloudSh.material.uniforms.f.value=cFrame;
 const hh=Math.floor(cFrame);if(hh!==lastH){lastH=hh;const ce=document.getElementById('ct2');if(ce)ce.textContent='Sun, clouds and wind · '+DSTR+' · '+String(hh).padStart(2,'0')+':00 UTC'}
-lastMs=ms;flyStep();zoomStep();spiStep();controls.update();altStep();wxStep();placeLabels();ctrStep();renderer.render(scene,camera)})(0);
+lastMs=ms;flyStep();zoomStep();spiStep();controls.update();altStep();wxStep();placeLabels();ctrStep();renderer.render(scene,camera);npMeasure()})(0);
 
 const getImg=(url,w,h)=>fetch(url).then(r=>r.blob()).then(b=>createImageBitmap(b,{colorSpaceConversion:'none',premultiplyAlpha:'none'})).then(bm=>{
 const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(bm,0,0);return g.getImageData(0,0,w,h).data});
