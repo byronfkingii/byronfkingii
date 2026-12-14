@@ -809,7 +809,7 @@ const _sv=new THREE.Vector3(),_ro=new THREE.Vector3(),_rd=new THREE.Vector3(),_h
 function ddAt(nx,ny){_ro.copy(camera.position);_rd.set(nx,ny||0,0.5).unproject(camera).sub(_ro).normalize();
 const b=_ro.dot(_rd),c=_ro.lengthSq()-1,h=b*b-c;if(h<0)return null;_hp.copy(_ro).addScaledVector(_rd,-b-Math.sqrt(h)).normalize();return _hp.dot(_sv)}
 function npStep(){const np=document.getElementById('np');if(!np||!np.classList.contains('on'))return;
-_sv.copy(sDU.value).transformDirection(globe.matrixWorld);const W=renderer.domElement.clientWidth,T=-0.06;let best=1;
+_sv.copy(sDU.value).transformDirection(globe.matrixWorld);const W=innerWidth,T=-0.06;let best=1;
 for(const ny of [0]){let lo=-1,hi=1;const dl=ddAt(lo,ny),dh=ddAt(hi,ny);if(dl===null||dh===null||dl>T||dh<T)continue;
 for(let k=0;k<20;k++){const m=(lo+hi)/2,d=ddAt(m,ny);if(d===null)break;if(d<T)lo=m;else hi=m}best=Math.min(best,lo)}
 np.style.width=(best<1?Math.round((best+1)/2*W):Math.round(W/2))+'px'}
