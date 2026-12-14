@@ -68,8 +68,7 @@
                text-shadow: 0 2px 28px rgba(0,0,0,.95), 0 0 2px rgba(0,0,0,.6); }
     #home p { margin: 0; font-family: var(--mono); font-size: 14px; color: var(--sun);
               letter-spacing: .06em; text-shadow: 0 2px 16px rgba(0,0,0,.95); }
-    #globe { touch-action: none; cursor: grab; outline: none; }
-    #globe.dragging { cursor: grabbing; }
+    #globe { border: 0; background: #000; }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     #clock {
       position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 2; text-align: center;
@@ -169,7 +168,7 @@
     </nav>
   </header>
 
-  <canvas id="globe" tabindex="0" aria-label="Live view of Earth, lit by the Sun as it is right now. Drag or use the arrow keys to look around it; scroll, pinch or press plus and minus to zoom; double-click or press 0 to reset."></canvas>
+  <iframe id="globe" src="/earth/?embed=1" title="Earth in layers: a paper globe of yesterday’s clouds, rain and snow, wind, ocean currents, snow, sea ice and aurora. Drag to turn it, scroll to zoom." allow="fullscreen"></iframe>
 
   <section class="page" id="home" role="tabpanel" aria-labelledby="tab-home">
     <h1 class="sr-only">Byron King</h1>
@@ -269,7 +268,7 @@
       <li><a href="https://github.com/byronfkingii" target="_blank" rel="me noopener">GitHub</a></li>
       <li><a href="https://orcid.org/0009-0002-5278-4081" target="_blank" rel="me noopener">ORCID</a></li>
     </ul>
-    <p class="credits">Earth imagery: NASA Blue Marble &amp; Black Marble · Star positions: ESA Hipparcos catalogue</p>
+    <p class="credits">Globe data: NOAA (ETOPO 2022, GFS, GMGSI, IMS), NSIDC, HYCOM, GFZ Potsdam, NASA · full sources on the globe</p>
   </footer>
 
   <script>
@@ -294,62 +293,8 @@
       document.body.classList.toggle("space", globeOn);
       if (location.hash.slice(1) !== name) history.replaceState(null, "", name === "home" ? location.pathname : "#" + name);
       window.scrollTo(0, 0);
-      if (globeOn) render();
     }
 
-    // ---------- Looking around: drag to orbit, scroll / pinch / + − to zoom ----------
-    let rafPending = false, settleTimer = null;
-    function redraw() {
-      if (rafPending) return;
-      rafPending = true;
-      requestAnimationFrame(() => {
-        rafPending = false;
-        paintScale = 0.5; update();                 // quicker, lower-resolution globe while moving
-        clearTimeout(settleTimer);
-        settleTimer = setTimeout(() => { paintScale = 1; update(); }, 160);
-      });
-    }
-    function orbit(dx, dy) {                        // dx, dy: pixels dragged
-      const k = 0.35 * RAD / zoom;
-      camOff -= dx * k;
-      camLat = Math.max(-85 * RAD, Math.min(85 * RAD, camLat + dy * k));
-      redraw();
-    }
-    function setZoom(z) { zoom = Math.max(0.5, Math.min(3, z)); redraw(); }
-    function resetView() { camOff = CAM_OFFSET; camLat = CAM_LAT; zoom = 1; redraw(); }
-
-    const pts = new Map();
-    let pinch = null;
-    canvas.addEventListener("pointerdown", e => {
-      canvas.setPointerCapture(e.pointerId);
-      pts.set(e.pointerId, [e.clientX, e.clientY]);
-      canvas.classList.add("dragging");
-      if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: zoom }; }
-    });
-    canvas.addEventListener("pointermove", e => {
-      const prev = pts.get(e.pointerId);
-      if (!prev) return;
-      pts.set(e.pointerId, [e.clientX, e.clientY]);
-      if (pts.size === 1) orbit(e.clientX - prev[0], e.clientY - prev[1]);
-      else if (pts.size === 2 && pinch) { const [a, b] = [...pts.values()]; setZoom(pinch.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch.d); }
-    });
-    const lift = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (!pts.size) canvas.classList.remove("dragging"); };
-    canvas.addEventListener("pointerup", lift);
-    canvas.addEventListener("pointercancel", lift);
-    canvas.addEventListener("wheel", e => { e.preventDefault(); setZoom(zoom * Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
-    canvas.addEventListener("dblclick", resetView);
-    canvas.addEventListener("keydown", e => {
-      const step = 12;
-      if (e.key === "ArrowLeft") orbit(-step, 0);
-      else if (e.key === "ArrowRight") orbit(step, 0);
-      else if (e.key === "ArrowUp") orbit(0, -step);
-      else if (e.key === "ArrowDown") orbit(0, step);
-      else if (e.key === "+" || e.key === "=") setZoom(zoom * 1.2);
-      else if (e.key === "-" || e.key === "_") setZoom(zoom / 1.2);
-      else if (e.key === "0" || e.key === "Home") resetView();
-      else return;
-      e.preventDefault();
-    });
     tabs.forEach((t, i) => {
       t.addEventListener("click", () => show(t.dataset.tab));
       t.addEventListener("keydown", e => {
@@ -376,307 +321,7 @@
       if (cells.length) apply(1);
     });
 
-    // ---------- Astronomy (low-precision, good to ~0.01°) ----------
-    const RAD = Math.PI / 180, DEG = 180 / Math.PI;
-    const norm = a => ((a % 360) + 360) % 360;
-    const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-    const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-    const unit = a => { const l = Math.hypot(a[0], a[1], a[2]); return [a[0] / l, a[1] / l, a[2] / l]; };
-
-    function astro(date) {
-      const n = date.getTime() / 86400000 + 2440587.5 - 2451545.0;   // days since J2000
-      const L = norm(280.460 + 0.9856474 * n);                         // Sun's mean longitude
-      const g = norm(357.528 + 0.9856003 * n) * RAD;                   // mean anomaly
-      const lambda = (L + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) * RAD; // ecliptic longitude
-      const eps = (23.439 - 0.0000004 * n) * RAD;                      // axial tilt
-      const gmst = norm(280.46061837 + 360.98564736629 * n) * RAD;     // Earth's rotation angle
-      const au = 1.00014 - 0.01671 * Math.cos(g) - 0.00014 * Math.cos(2 * g); // Earth–Sun distance in AU
-      return { lambda, eps, gmst, au };
-    }
-    const eclVec = (lon, lat) => [Math.cos(lat) * Math.cos(lon), Math.cos(lat) * Math.sin(lon), Math.sin(lat)];
-    const eclToEq = (v, e) => [v[0], v[1] * Math.cos(e) - v[2] * Math.sin(e), v[1] * Math.sin(e) + v[2] * Math.cos(e)];
-    const eqToEarth = (v, gmst) => [v[0] * Math.cos(gmst) + v[1] * Math.sin(gmst), -v[0] * Math.sin(gmst) + v[1] * Math.cos(gmst), v[2]];
-    const earthToEq = (v, g) => [v[0] * Math.cos(g) - v[1] * Math.sin(g), v[0] * Math.sin(g) + v[1] * Math.cos(g), v[2]];
-    const fromLonLat = (lon, lat) => [Math.cos(lat * RAD) * Math.cos(lon * RAD), Math.cos(lat * RAD) * Math.sin(lon * RAD), Math.sin(lat * RAD)];
-    function slerp(a, b, t) {
-      const c = Math.max(-1, Math.min(1, dot(a, b))), w = Math.acos(c);
-      if (w < 1e-6) return a;
-      const s1 = Math.sin((1 - t) * w) / Math.sin(w), s2 = Math.sin(t * w) / Math.sin(w);
-      return unit(a.map((x, i) => x * s1 + b[i] * s2));
-    }
-    let viewT = 0, viewTarget = null;   // 0 = looking from L4; 1 = camera swung round to face viewTarget
-    const toLonLat = v => [Math.atan2(v[1], v[0]) * DEG, Math.asin(Math.max(-1, Math.min(1, v[2]))) * DEG];
-
-    // Camera: at the Sun–Earth L4 point. L4 leads Earth by 60° in its orbit and forms an equilateral
-    // triangle with the Sun and Earth, so seen from Earth it lies 60° from the Sun, in the orbital
-    // plane, at the same distance as the Sun. Orbit north is up, so Earth's real 23.4° tilt shows.
-    // At ~147 million km Earth spans ~18 arcseconds, so the parallel (orthographic) view is exact.
-    const CAM_OFFSET = -60 * RAD, CAM_LAT = 0;
-    let camOff = CAM_OFFSET, camLat = CAM_LAT;   // the viewer can orbit away from L4 by dragging
-
-    function frame(date) {
-      const { lambda, eps, gmst, au } = astro(date);
-      const toEarth = v => unit(eqToEarth(eclToEq(v, eps), gmst));
-      const sun = toEarth(eclVec(lambda, 0));
-      const fL4 = toEarth(eclVec(lambda + camOff, camLat));   // toward the camera (L4 by default)
-      const f = (viewT > 0 && viewTarget) ? slerp(fL4, viewTarget, viewT) : fL4;  // toward the camera
-      const pole = toEarth([0, 0, 1]);                              // orbit north
-      const u = unit(pole.map((p, i) => p - dot(pole, f) * f[i]));  // screen up
-      const r = cross(u, f);                                        // screen right
-      const toEarthEq = v => eqToEarth(v, gmst);                    // J2000 equatorial -> Earth-fixed
-      const fEq = earthToEq(f, gmst);                               // camera direction, equatorial
-      return { sun, f, u, r, pole, toEarthEq, fEq, km: au * 149597870.7 };
-    }
-
-    // ---------- Imagery ----------
-    // NASA Blue Marble (land, sea ice and ocean-floor bathymetry) and Black Marble (city lights).
-    function loadTexture(src, maxW) {
-      return new Promise((res, rej) => {
-        const img = new Image();
-        img.onload = () => {
-          const w = Math.min(img.width, maxW || img.width), h = Math.round(img.height * w / img.width);
-          const c = document.createElement("canvas");
-          c.width = w; c.height = h;
-          const x = c.getContext("2d", { willReadFrequently: true });
-          x.imageSmoothingQuality = "high";
-          x.drawImage(img, 0, 0, w, h);
-          res({ w, h, d: x.getImageData(0, 0, w, h).data });
-        };
-        img.onerror = rej;
-        img.src = src;
-      });
-    }
-    let dayTex = null, nightTex = null;
-
-    // ---------- Globe renderer ----------
-    const ctx = canvas.getContext("2d");
-    const globe = document.createElement("canvas");
-    const gctx = globe.getContext("2d");
-    let W = 0, H = 0, dpr = 1, R = 0, R0 = 0, cx = 0, cy = 0, state = null;
-    let paintScale = 1, zoom = 1;
-
-    function resize() {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      W = window.innerWidth; H = window.innerHeight;
-      canvas.width = W * dpr; canvas.height = H * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      R0 = Math.min(W, H) * 0.3;   // Earth's radius on screen
-      cx = W / 2; cy = H / 2 + 18;
-      R = R0 * zoom;
-    }
-
-    const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-
-    function paintGlobe() {
-      const N = Math.max(2, Math.ceil(R * 2 * dpr * paintScale));
-      globe.width = N; globe.height = N;
-      const out = gctx.createImageData(N, N);
-      const o = out.data;
-      const { sun, f, u, r } = state;
-      const half = N / 2;
-      const dw = dayTex.w, dh = dayTex.h, nw = nightTex.w, nh = nightTex.h;
-      const dd = dayTex.d, nd = nightTex.d;
-      for (let py = 0; py < N; py++) {
-        const y = (half - py - 0.5) / half;
-        for (let px = 0; px < N; px++) {
-          const x = (px + 0.5 - half) / half;
-          const rr = x * x + y * y;
-          if (rr > 1) continue;
-          const z = Math.sqrt(1 - rr);
-          // Point on Earth's surface (Earth-fixed coordinates)
-          const X = x * r[0] + y * u[0] + z * f[0];
-          const Y = x * r[1] + y * u[1] + z * f[1];
-          const Z = x * r[2] + y * u[2] + z * f[2];
-          const lon = Math.atan2(Y, X), lat = Math.asin(Z);
-          const tu = (lon / (2 * Math.PI) + 0.5), tv = (0.5 - lat / Math.PI);
-          const di = ((Math.min(dh - 1, tv * dh | 0) * dw) + Math.min(dw - 1, tu * dw | 0)) * 4;
-          const ni = ((Math.min(nh - 1, tv * nh | 0) * nw) + Math.min(nw - 1, tu * nw | 0)) * 4;
-          // Sunlight: cosine of the Sun's angle above the horizon at this point
-          const s = X * sun[0] + Y * sun[1] + Z * sun[2];
-          const day = smooth(-0.1, 0.12, s);                    // twilight band ≈ ±6–7°
-          const lightLevel = day * (0.55 + 0.45 * Math.max(0, s));
-          const lights = (1 - smooth(-0.2, 0.0, s)) * 0.9;     // city lights only where it's dark
-          const limb = 0.75 + 0.25 * z;                         // gentle limb darkening
-          const k = (px + py * N) * 4;
-          o[k]     = Math.min(255, (dd[di]     * lightLevel + nd[ni]     * lights + 2) * limb);
-          o[k + 1] = Math.min(255, (dd[di + 1] * lightLevel + nd[ni + 1] * lights + 4) * limb);
-          o[k + 2] = Math.min(255, (dd[di + 2] * lightLevel + nd[ni + 2] * lights + 10) * limb);
-          o[k + 3] = Math.min(255, (1 - rr) * 4000);           // anti-aliased edge
-        }
-      }
-      gctx.putImageData(out, 0, 0);
-    }
-
-    // ---------- Atmosphere, to true scale ----------
-    // The air that scatters sunlight is ~100 km thick, about 1.5% of Earth's 6,371 km radius,
-    // so the glow is a thin rim. It's blue where the limb is sunlit, reddens near the terminator,
-    // and vanishes on the night side.
-    const ATMO = 100 / 6371;
-    const atmo = document.createElement("canvas");
-    const actx = atmo.getContext("2d");
-    function paintAtmo() {
-      const Ro = 1 + ATMO;
-      const N = Math.max(2, Math.ceil(R * Ro * 2 * dpr * paintScale));
-      atmo.width = N; atmo.height = N;
-      const out = actx.createImageData(N, N), o = out.data;
-      const { sun, f, u, r } = state;
-      const half = N / 2;
-      for (let py = 0; py < N; py++) {
-        const y = (half - py - 0.5) / half * Ro;
-        for (let px = 0; px < N; px++) {
-          const x = (px + 0.5 - half) / half * Ro;
-          const rho = Math.sqrt(x * x + y * y);
-          if (rho > Ro || rho < 1 - 2 * ATMO) continue;
-          // sunlight on the limb point in this direction (and, inside the disc, the surface below)
-          const lx = x / rho, ly = y / rho;
-          const z = rho < 1 ? Math.sqrt(1 - rho * rho) : 0;
-          const sx = lx * Math.min(rho, 1), sy = ly * Math.min(rho, 1);
-          const sl = (sx * r[0] + sy * u[0] + z * f[0]) * sun[0] + (sx * r[1] + sy * u[1] + z * f[1]) * sun[1] + (sx * r[2] + sy * u[2] + z * f[2]) * sun[2];
-          const lit = smooth(-0.12, 0.2, sl);
-          if (lit <= 0) continue;
-          // density: strongest right at the surface edge, thinning out to ~100 km
-          const a = rho >= 1 ? Math.pow(1 - (rho - 1) / ATMO, 2) : Math.pow((rho - (1 - 2 * ATMO)) / (2 * ATMO), 2) * 0.7;
-          const warm = 1 - smooth(0.0, 0.35, sl);           // sunset colours near the terminator
-          const k = (px + py * N) * 4;
-          o[k] = 110 + 145 * warm; o[k + 1] = 170 - 30 * warm; o[k + 2] = 255 - 150 * warm;
-          o[k + 3] = Math.min(255, 255 * a * lit * 0.9);
-        }
-      }
-      actx.putImageData(out, 0, 0);
-    }
-
-    // ---------- Background stars ----------
-    // Earth is drawn large; the stars behind it sit in their true directions as seen from L4
-    // right now, shown through a 60° field of view so the real constellations surround the globe.
-    let stars = null;
-    let Fs = 0;   // pixels per unit of tan(angle) for the star field
-
-    function setStarScale() { Fs = zoom * (Math.min(W, H) / 2) / Math.tan(30 * RAD); }
-
-    // ---------- Glare ----------
-    // How many stars show depends on what's glaring at the viewer:
-    //  · the sunlit part of Earth: lit fraction of the visible disc = (1 + cos phase angle) / 2,
-    //    0.75 at L4, 0 straight over the night side;
-    //  · the Sun itself: if it's in or near the view and not hidden behind Earth, it swamps
-    //    everything (it's ~25 magnitudes brighter than the brightest star).
-    function sunOnScreen() {
-      const p = project(state.sun);
-      if (!p) return null;
-      return { x: p[0], y: p[1], hidden: Math.hypot(p[0] - cx, p[1] - cy) < R };
-    }
-    function exposure(sp) {
-      const lit = (1 + dot(state.sun, state.f)) / 2;
-      let ex = Math.pow(10, 0.4 * (0.75 - lit) * 3.2);       // ~2.4 magnitudes deeper over the night side
-      const ang = Math.acos(Math.max(-1, Math.min(1, -dot(state.sun, state.f)))) * DEG;  // Sun's angle from view centre
-      if (sp && !sp.hidden && sp.x > 0 && sp.x < W && sp.y > 0 && sp.y < H) return ex * 0.004;  // Sun in view: blinding
-      const glare = smooth(70, 25, ang) * (sp && sp.hidden ? 0.15 : 1);
-      return ex * (1 - 0.985 * glare);
-    }
-
-    function project(d) {
-      const z = -dot(d, state.f);                 // looking from L4 toward Earth (along -f)
-      if (z <= 0.05) return null;
-      return [cx + dot(d, state.r) / z * Fs, cy - dot(d, state.u) / z * Fs];
-    }
-
-    function bvColor(bv) {
-      const t = Math.max(-0.4, Math.min(2, bv));
-      if (t < 0.0) return [170, 191, 255];
-      if (t < 0.4) return [202 + t * 60, 216 + t * 50, 255];
-      if (t < 0.8) return [255, 244 - (t - 0.4) * 30, 234 - (t - 0.4) * 120];
-      if (t < 1.4) return [255, 232 - (t - 0.8) * 80, 186 - (t - 0.8) * 140];
-      return [255, 190, 110];
-    }
-
-    // ---------- Drawing ----------
-    function render() {
-      if (!state) return;
-      setStarScale();
-      ctx.clearRect(0, 0, W, H);
-      const sp = sunOnScreen();
-      if (stars) {
-        // Each star is a point of light, not a disc: a tiny bright core with a soft falloff,
-        // its brightness set by its real magnitude. The sunlit Earth sets the "exposure", so only
-        // the brighter stars show, and faintly (from L4 Earth always looks about three-quarters lit).
-        ctx.globalCompositeOperation = "lighter";
-        const ex = exposure(sp);
-        for (const st of stars) {
-          const i = Math.min(1, st.i * ex);
-          if (i < 0.04) continue;
-          const p = project(state.toEarthEq(st.eq));
-          if (!p || p[0] < -8 || p[0] > W + 8 || p[1] < -8 || p[1] > H + 8) continue;
-          if (Math.hypot(p[0] - cx, p[1] - cy) < R + 2) continue;
-          const [r, g, b] = st.c, rad = 1.1 + 2.6 * Math.sqrt(i);
-          const grad = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], rad);
-          grad.addColorStop(0, `rgba(${r},${g},${b},${Math.min(1, i * 1.4)})`);
-          grad.addColorStop(0.2, `rgba(${r},${g},${b},${i * 0.45})`);
-          grad.addColorStop(0.55, `rgba(${r},${g},${b},${i * 0.08})`);
-          grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
-          ctx.fillStyle = grad;
-          ctx.fillRect(p[0] - rad, p[1] - rad, rad * 2, rad * 2);
-        }
-        ctx.globalCompositeOperation = "source-over";
-      }
-      // The Sun: true direction, a small white-hot disc with glare. Drawn before Earth, so when
-      // the Sun is behind the planet only the glow around Earth's edge shows.
-      if (sp && sp.x > -W && sp.x < 2 * W && sp.y > -H && sp.y < 2 * H) {
-        ctx.globalCompositeOperation = "lighter";
-        if (sp.hidden) {
-          // Sun behind Earth: sunlight scattering through the atmosphere rings the planet's edge,
-          // brightest on the side nearest the Sun.
-          const align = 1 - Math.hypot(sp.x - cx, sp.y - cy) / R;
-          let g = ctx.createRadialGradient(cx, cy, R * 0.97, cx, cy, R * 1.5);
-          g.addColorStop(0, `rgba(255,236,200,${0.55 + 0.4 * align})`); g.addColorStop(0.08, `rgba(255,220,170,${0.22 + 0.2 * align})`);
-          g.addColorStop(1, "rgba(255,200,140,0)");
-          ctx.fillStyle = g; ctx.fillRect(cx - R * 1.5, cy - R * 1.5, R * 3, R * 3);
-          g = ctx.createRadialGradient(sp.x, sp.y, 0, sp.x, sp.y, R * 1.15);
-          g.addColorStop(0, "rgba(255,250,235,0.9)"); g.addColorStop(1, "rgba(255,230,190,0)");
-          ctx.fillStyle = g; ctx.fillRect(sp.x - R * 1.15, sp.y - R * 1.15, R * 2.3, R * 2.3);
-        } else {
-          // Sun in view: a white-hot disc at its true size with a wide bloom
-          const core = Math.max(4, Fs * Math.tan(0.267 * RAD));
-          const reach = Math.max(W, H) * 0.7;
-          const g = ctx.createRadialGradient(sp.x, sp.y, 0, sp.x, sp.y, reach);
-          g.addColorStop(0, "rgba(255,255,250,1)"); g.addColorStop(0.03, "rgba(255,248,232,0.85)");
-          g.addColorStop(0.12, "rgba(255,240,215,0.28)"); g.addColorStop(0.45, "rgba(255,235,205,0.06)");
-          g.addColorStop(1, "rgba(255,230,200,0)");
-          ctx.fillStyle = g; ctx.fillRect(sp.x - reach, sp.y - reach, reach * 2, reach * 2);
-          ctx.globalCompositeOperation = "source-over";
-          ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(sp.x, sp.y, core, 0, 2 * Math.PI); ctx.fill();
-        }
-        ctx.globalCompositeOperation = "source-over";
-      }
-      if (dayTex && nightTex && paintedR > 0) ctx.drawImage(globe, cx - R, cy - R, R * 2, R * 2);
-      else { ctx.fillStyle = "#0b2a55"; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI); ctx.fill(); }
-      { const Ra = R * (1 + ATMO); ctx.globalCompositeOperation = "lighter"; ctx.drawImage(atmo, cx - Ra, cy - Ra, Ra * 2, Ra * 2); ctx.globalCompositeOperation = "source-over"; }
-    }
-
-    let paintedR = 0;
-    function update() {
-      state = frame(new Date());
-      R = R0 * zoom;
-      if (dayTex && nightTex) { paintGlobe(); paintedR = R; }
-      paintAtmo();
-      if (globeOn) render();
-    }
-
-    let resizeTimer;
-    window.addEventListener("resize", () => { resize(); if (globeOn) render(); clearTimeout(resizeTimer); resizeTimer = setTimeout(update, 150); });
-    resize();
-    update();
     show(location.hash.slice(1));
-    Promise.all([loadTexture("/textures/earth-day.jpg"), loadTexture("/textures/earth-night.jpg")])
-      .then(([d, n]) => { dayTex = d; nightTex = n; update(); })
-      .catch(() => {});
-    fetch("/data/stars.json").then(r => r.json()).then(list => {
-      stars = list.map(([ra, dec, mag, bv]) => {
-        const a = ra * RAD, d = dec * RAD;
-        const c = bvColor(bv).map(v => Math.round(v * 0.6 + 255 * 0.4));   // real star colours are pale tints
-        return { eq: [Math.cos(d) * Math.cos(a), Math.cos(d) * Math.sin(a), Math.sin(d)], c, i: Math.min(1, Math.pow(10, -0.4 * (mag - 2))) };
-      });
-      update();
-    }).catch(() => {});
-    setInterval(update, 30000);
 
     // Discord has no public profile link by username: copy it instead.
     for (const a of document.querySelectorAll("a[data-copy]")) {
@@ -687,7 +332,7 @@
         catch { a.textContent = a.dataset.copy; }
         setTimeout(() => { a.textContent = was; }, 2600);
       });
-    }  // Earth turns 0.125° every 30 s
+    }
   </script>
 </body>
 </html>

@@ -1,0 +1,5 @@
+public/earth/data/
+public/earth/t.html
+earth-pipeline/out/
+earth-pipeline/tmp/
+__pycache__/

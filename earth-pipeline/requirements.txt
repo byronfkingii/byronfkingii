@@ -1,0 +1,6 @@
+numpy
+opencv-python-headless
+netCDF4
+pygrib
+rasterio
+pyproj

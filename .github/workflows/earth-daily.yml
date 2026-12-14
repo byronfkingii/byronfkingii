@@ -1,0 +1,49 @@
+name: Earth globe daily data
+
+# Every morning, rebuild yesterday's (UTC) layers for the home-page globe and publish them to the
+# "earth-data" branch. The site's server reads /earth/data/* from that branch, so the main branch
+# and the deployed site never change.
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Day to build (YYYY-MM-DD); empty means yesterday"
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: earth-daily
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: earth-pipeline
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: earth-pipeline/requirements.txt
+      - run: pip install -r earth-pipeline/requirements.txt
+      - name: Build yesterday's layers
+        run: python earth-pipeline/daily.py ${{ github.event.inputs.date }}
+        env:
+          OUT: ${{ runner.temp }}/earth-out
+          TMP_DIR: ${{ runner.temp }}/earth-tmp
+      - name: Publish to the earth-data branch
+        run: |
+          cd "${{ runner.temp }}/earth-out"
+          git init -q -b earth-data
+          git config user.name "earth-globe-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Globe data for $(python -c 'import json;print(json.load(open("meta.json"))["date"])')"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" earth-data
