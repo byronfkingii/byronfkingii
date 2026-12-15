@@ -2,5 +2,10 @@
   "name": "byronfkingii-site",
   "version": "1.0.0",
   "private": true,
-  "scripts": { "start": "node server.js" }
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "mmdb-lib": "^3.0.5"
+  }
 }

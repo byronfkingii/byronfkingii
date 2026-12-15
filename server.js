@@ -15,6 +15,24 @@ const DATA_URL = process.env.EARTH_DATA_URL || "https://raw.githubusercontent.co
 const DATA_FILES = new Set(["meta.json", "catlas.webp", "pratlas.webp", "windatlas.webp", "curatlas.webp", "cryo2.png"]);
 const cache = new Map();   // name -> { at, body, type }
 
+// Starting view for the globe: approximate visitor location from the IP address, looked up locally in the
+// free DB-IP City Lite database (CC BY 4.0, downloaded at build time). Nothing is logged or stored.
+let geo = null;
+try { const { Reader } = require("mmdb-lib"); geo = new Reader(fs.readFileSync(path.join(__dirname, "geo", "db.mmdb"))); }
+catch (e) { console.log("No IP location database; the globe falls back to the visitor's time zone"); }
+function whereami(req, res) {
+  const fwd = (req.headers["x-forwarded-for"] || "").split(",")[0].trim();
+  const ip = (fwd || req.socket.remoteAddress || "").replace(/^::ffff:/, "");
+  let out = {};
+  try {
+    const r = geo && ip ? geo.get(ip) : null;
+    if (r && r.location) out = { lat: Math.round(r.location.latitude * 10) / 10, lon: Math.round(r.location.longitude * 10) / 10,
+      place: (r.city && r.city.names && r.city.names.en) || "", country: (r.country && r.country.iso_code) || "" };
+  } catch (e) {}
+  res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+  res.end(JSON.stringify(out));
+}
+
 async function serveData(name, res) {
   if (!DATA_FILES.has(name)) { res.writeHead(404); return res.end("Not found"); }
   const local = path.join(ROOT, "earth", "data", name);         // a local copy wins (for testing)
@@ -41,6 +59,7 @@ function send(res, body, type, maxAge) {
 http.createServer((req, res) => {
   let urlPath;
   try { urlPath = decodeURIComponent(req.url.split("?")[0]); } catch (e) { res.writeHead(400); return res.end("Bad request"); }
+  if (urlPath === "/earth/whereami") return whereami(req, res);
   if (urlPath.startsWith("/earth/data/")) return serveData(urlPath.slice("/earth/data/".length), res);
   if (urlPath === "/earth") { res.writeHead(301, { Location: "/earth/" }); return res.end(); }
   if (urlPath.endsWith("/")) urlPath += "index.html";

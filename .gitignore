@@ -3,3 +3,5 @@ public/earth/t.html
 earth-pipeline/out/
 earth-pipeline/tmp/
 __pycache__/
+node_modules/
+geo/
