@@ -268,9 +268,15 @@ return mix(mix(TX(x0,y0),TX(x1,y0),f.x),mix(TX(x0,y1),TX(x1,y1),f.x),f.y);
 #undef TX
 }
 float tap(float i,vec2 uv){return AT(at,i,uv,1024.0,512.0,4.0,6.0).r;}
+float cel(vec2 p,float px){vec2 i=floor(p),q=fract(p);float m=9.0;
+for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 o=vec2(float(x),float(y)),k=i+o;k.x=mod(k.x,px);
+vec2 r=o+vec2(h(k),h(k+31.7))*0.8+0.1-q;m=min(m,dot(r,r));}
+return 1.0-smoothstep(0.0,0.75,sqrt(m));}
 float dens(vec2 uv){float i0=floor(f),i1=mod(i0+1.0,24.0),w=fract(f);
-float d=mix(tap(i0,uv),tap(i1,uv),w);
-return d+0.006*(n2p(uv*vec2(260.0,130.0),260.0)-0.5);}
+vec2 wq=uv+vec2(0.0011,0.0009)*(vec2(n2p(uv*vec2(300.0,150.0),300.0),n2p(uv*vec2(300.0,150.0)+17.0,300.0))-0.5);
+float d=mix(tap(i0,wq),tap(i1,wq),w);
+float b=0.62*cel(uv*vec2(900.0,450.0),900.0)+0.38*cel(uv*vec2(2300.0,1150.0)+5.0,2300.0);
+return d+(0.07*b-0.035)*smoothstep(0.02,0.12,d);}
 vec4 cov(float d,float e){return smoothstep(T-e,T+e,vec4(d));}
 vec3 ptap(float i,vec2 uv){return AT(pa,i,uv,1024.0,512.0,4.0,6.0).rgb;}
 vec3 PQ(vec2 uv){float i0=floor(f),i1=mod(i0+1.0,24.0);return mix(ptap(i0,uv),ptap(i1,uv),fract(f));}
@@ -281,22 +287,22 @@ vec3 SK=SDIR(vL);vec2 nw=SK.xy*vec2(1.0/2048.0,1.0/1024.0);
 if(sh>0.5){float g=dens(vU+nw*(1.5+6.0*SK.z));vec4 c=cov(g,0.02)*lyc.x;gl_FragColor=vec4(0.0,0.0,0.0,op*mix(1.0,smoothstep(-0.02,0.1,dot(normalize(vL),sD)),sOn)*0.42*(0.45*c.x+0.2*c.y+0.2*c.z+0.15*c.w));return;}
 vec3 pq=PQ(vU);float pv=pq.r,pe=max(fwidth(pv)*0.9,0.002);vec4 pc=smoothstep(PTH-pe,PTH+pe,vec4(pv))*lyc.y;float pL=pc.x+pc.y+pc.z+pc.w;
 vec4 c=cov(d,e)*lyc.x;if(c.x<0.002&&pc.x<0.002)discard;
-vec3 col=vec3(0.871,0.890,0.922);float al=0.42*c.x;
-col=mix(col,vec3(0.910,0.922,0.941),c.y);al=mix(al,0.65,c.y);
+vec3 col=vec3(0.871,0.890,0.922);float al=0.3*c.x;
+col=mix(col,vec3(0.910,0.922,0.941),c.y);al=mix(al,0.58,c.y);
 col=mix(col,vec3(0.949,0.953,0.965),c.z);al=mix(al,0.85,c.z);
 col=mix(col,vec3(0.988),c.w);al=mix(al,0.97,c.w);
 float L=lev(d,e)*lyc.x;
-float sd=clamp(lev(dens(vU+nw*2.5),e)-L,0.0,1.0)*0.6+clamp(lev(dens(vU+nw*5.0),e)-L,0.0,1.0)*0.4;
-float rim=clamp(L-lev(dens(vU+nw*0.9),e),0.0,1.0);
+float rim=clamp(L-lev(dens(vU+nw*0.9),e),0.0,1.0),lee=clamp(L-lev(dens(vU-nw*1.2),e),0.0,1.0);
+float core=smoothstep(T.x,T.w+0.15,d);
 float gr=1.0+0.04*(h(floor(gl_FragCoord.xy))-0.5);
 if(pc.x>0.002){float sn=smoothstep(0.3,0.7,pq.g),fzr=smoothstep(0.3,0.7,pq.b)*(1.0-sn);
 vec3 rc=mix(vec3(0.62,0.68,0.76),vec3(0.30,0.38,0.52),pL/4.0),scn=mix(vec3(0.96,0.97,0.99),vec3(0.82,0.86,0.94),pL/4.0);
 vec3 pcol=mix(mix(rc,scn,sn),vec3(0.86,0.70,0.80),fzr);vec2 q=gl_FragCoord.xy;
 float stk=smoothstep(0.88-0.05*pL,0.94-0.05*pL,fract((q.x*0.45+q.y+ptm*45.0)/7.0));
 float fl=1.0-smoothstep(0.10+0.03*pL,0.15+0.03*pL,length(fract(q/6.0+vec2(sin(ptm*0.7+q.y*0.05)*0.15,ptm*1.4))-0.5));
-pcol=mix(pcol,mix(vec3(0.86,0.91,0.97),vec3(1.0),sn),mix(stk,fl,sn)*0.65);
-float pal=pc.x*0.5+0.11*pL;col=mix(col,pcol,pal/max(al+pal*(1.0-al),1e-3)*(1.0-al*0.35));al=al+pal*(1.0-al);}
-col*=(1.0+0.06*rim*SK.z)*gr*SUN(vL);
+pcol=mix(pcol,mix(vec3(0.86,0.91,0.97),vec3(1.0),sn),mix(stk,fl,sn)*0.35);
+float pal=pc.x*0.32+0.08*pL;col=mix(col,pcol,pal/max(al+pal*(1.0-al),1e-3)*(1.0-al*0.35));al=al+pal*(1.0-al);}
+col*=(1.0+0.10*rim*SK.z)*mix(vec3(1.0),vec3(0.86,0.89,0.96),0.55*lee*SK.z)*(0.94+0.08*core)*gr*SUN(vL);
 {float cg=texture2D(nl2,vU).a;col+=vec3(1.0,0.58,0.26)*smoothstep(0.02,0.5,cg)*0.32*sOn*(1.0-smoothstep(-0.12,0.03,dot(normalize(vL),sD)));}
 gl_FragColor=vec4(col,al*op);}`;
 const ehU={value:null},ahU={value:null},lyU={value:new THREE.Vector4(1,1,1,0)},lycU={value:new THREE.Vector2(1,1)},LY={clouds:1,cloudsh:0,precip:1,wind:1,currents:1,lights:1,aurora:1,poles:1,names:1,bd0:0,bd1:0,bd2:0};
