@@ -38,7 +38,7 @@
       backdrop-filter: blur(8px);
     }
     .brand { display: flex; align-items: center; gap: 10px; font-family: var(--serif); font-size: 18px; color: var(--text); white-space: nowrap; }
-    .brand svg { width: 22px; height: 22px; }
+    .brand img { width: 26px; height: 26px; display: block; }
     [role="tablist"] {
       display: flex; gap: 4px; padding: 4px; border-radius: 999px;
       background: rgba(239, 231, 210, 0.06); border: 1px solid var(--line);
@@ -157,7 +157,7 @@
 <body>
   <header>
     <span class="brand" aria-hidden="true">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="#f2b544"/><g stroke="#f2b544" stroke-width="1.6" stroke-linecap="round"><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></g></svg>
+      <img src="/eclipse-logo.png" alt="" width="26" height="26">
     </span>
     <nav role="tablist" aria-label="Sections">
       <button role="tab" id="tab-home" data-tab="home" aria-controls="home">Home</button>
