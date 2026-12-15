@@ -299,7 +299,7 @@ float pal=pc.x*0.5+0.11*pL;col=mix(col,pcol,pal/max(al+pal*(1.0-al),1e-3)*(1.0-a
 col*=(1.0+0.06*rim*SK.z)*gr*SUN(vL);
 {float cg=texture2D(nl2,vU).a;col+=vec3(1.0,0.58,0.26)*smoothstep(0.02,0.5,cg)*0.32*sOn*(1.0-smoothstep(-0.12,0.03,dot(normalize(vL),sD)));}
 gl_FragColor=vec4(col,al*op);}`;
-const ehU={value:null},ahU={value:null},lyU={value:new THREE.Vector4(1,1,1,0)},lycU={value:new THREE.Vector2(1,1)},LY={clouds:1,cloudsh:0,precip:1,wind:1,currents:1,lights:1,aurora:1,poles:1,names:1};
+const ehU={value:null},ahU={value:null},lyU={value:new THREE.Vector4(1,1,1,0)},lycU={value:new THREE.Vector2(1,1)},LY={clouds:1,cloudsh:0,precip:1,wind:1,currents:1,lights:1,aurora:1,poles:1,names:1,bd0:0,bd1:0,bd2:0};
 const paU={value:null},ptmU={value:0},nlU={value:null},nl2U={value:null},lSU={value:0},cSU={value:6},cOp={value:1},sDU={value:new THREE.Vector3(1,0,0)},sOnU={value:1};
 const cMat=sv=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,extensions:{derivatives:true},uniforms:{at:{value:null},f:{value:0},sh:{value:sv},op:cOp,sD:sDU,sOn:sOnU,lS:lSU,nl2:nl2U,pa:paU,ptm:ptmU,lyc:lycU},vertexShader:CV,fragmentShader:CF});
 const cloudSh=new THREE.Mesh(new THREE.SphereGeometry(1.0004,512,256),cMat(1));
@@ -823,8 +823,19 @@ function spiStep(){if(!spi.on)return;const now=performance.now(),dt=Math.min(0.1
 const legT=180/spi.BAND*spi.TURN,ph=(spi.t/legT)%2,lat=88-176*(ph<1?ph:2-ph),lon=spi.lon0+spi.t*360/spi.TURN;
 const d=camera.position.length();_cv.copy(dirOf(lat,lon)).transformDirection(globe.matrixWorld);camera.position.copy(_cv).multiplyScalar(d);camera.lookAt(0,0,0)}
 renderer.domElement.addEventListener('pointerdown',()=>{if(spi.on)setSpi(false)});
+// ---- borders: countries and provinces (Natural Earth 1:10m), counties and districts (geoBoundaries CGAZ ADM2)
+// files: uint32 line count, uint32 lengths, then int16 lon/lat pairs (scaled to +-32767)
+const BD=[{f:'borders0.bin',c:0xffffff,o:0.75,ro:6.3},{f:'borders1.bin',c:0xdde2ea,o:0.4,ro:6.2},{f:'borders2.bin',c:0xc4cad4,o:0.2,ro:6.1}].map(b=>({...b,obj:null,busy:false}));
+function bdStep(){for(let i=0;i<3;i++){const b=BD[i],on=!!LY['bd'+i]&&globe.visible;
+if(on&&!b.obj&&!b.busy){b.busy=true;fetch(b.f).then(r=>r.arrayBuffer()).then(buf=>{const dv=new DataView(buf),n=dv.getUint32(0,true),lens=new Uint32Array(buf,4,n);
+let tot=0,seg=0;for(let k=0;k<n;k++){tot+=lens[k];seg+=lens[k]-1}const q=new Int16Array(buf,4+4*n,tot*2),P=new Float32Array(tot*3),I=new Uint32Array(seg*2),R=1.0006;
+for(let v=0;v<tot;v++){const lo=q[2*v]/32767*Math.PI,la=q[2*v+1]/32767*Math.PI/2,c=Math.cos(la)*R;P[3*v]=c*Math.sin(lo);P[3*v+1]=Math.sin(la)*R;P[3*v+2]=c*Math.cos(lo)}
+let v0=0,j=0;for(let k=0;k<n;k++){for(let t=0;t<lens[k]-1;t++){I[j++]=v0+t;I[j++]=v0+t+1}v0+=lens[k]}
+const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setIndex(new THREE.BufferAttribute(I,1));
+b.obj=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:b.c,transparent:true,opacity:b.o,depthWrite:false}));b.obj.renderOrder=b.ro;b.obj.frustumCulled=false;tileGrp.add(b.obj)}).catch(()=>{}).finally(()=>{b.busy=false})}
+if(b.obj)b.obj.visible=on}}
 const PLACES=[['Globe',0,-40,LOCKA?6836:21000]];
-const lyp=document.getElementById('lyp'),LYDEF=[['Weather'],['clouds','Clouds','#e6e8ec'],['cloudsh','Cloud shadows','#5a5f69'],['precip','Rain and snow','#7f93b0'],['wind','Wind ripples','#c9d6e6'],['Ocean'],['currents','Currents','#5fa9c9'],['Night and events'],['lights','City lights','#ffb050'],['aurora','Aurora','#3fe08f'],['Guides'],['names','Place at centre','#f2efe8'],['poles','Poles','#f4f2ec']];
+const lyp=document.getElementById('lyp'),LYDEF=[['Weather'],['clouds','Clouds','#e6e8ec'],['cloudsh','Cloud shadows','#5a5f69'],['precip','Rain and snow','#7f93b0'],['wind','Wind ripples','#c9d6e6'],['Ocean'],['currents','Currents','#5fa9c9'],['Night and events'],['lights','City lights','#ffb050'],['aurora','Aurora','#3fe08f'],['Borders'],['bd0','Countries','#ffffff'],['bd1','Provinces and states','#c9ced6'],['bd2','Counties and districts','#8a919c'],['Guides'],['names','Place at centre','#f2efe8'],['poles','Poles','#f4f2ec']];
 lyp.innerHTML=LYDEF.map(d=>d.length===1?'<small>'+d[0]+'</small>':'<label><input type="checkbox" data-k="'+d[0]+'"'+(LY[d[0]]?' checked':'')+'>'+d[1]+'<i style="background:'+d[2]+'"></i></label>').join('');
 lyp.addEventListener('change',e=>{const k=e.target.dataset.k;if(k){LY[k]=e.target.checked?1:0;const cs=lyp.querySelector('[data-k=cloudsh]');cs.disabled=!LY.clouds;cs.parentNode.style.opacity=LY.clouds?'':'.45'}});
 function lyPlace(){const r=document.getElementById('tLy').getBoundingClientRect();lyp.style.left=Math.max(8,Math.min(r.left,innerWidth-lyp.offsetWidth-8))+'px';const tb=document.getElementById('tb').getBoundingClientRect();lyp.style.bottom=(innerHeight-Math.min(r.top,tb.top)+8)+'px'}
@@ -882,7 +893,7 @@ sunStep();
 if(interior){wedge.updateMatrixWorld(true);pA.copy(LA).applyMatrix4(wedge.matrixWorld);pB.copy(LB).applyMatrix4(wedge.matrixWorld)}
 if(!still){cFrame=tPlay?((ms/1000/SPH+tOff)%24+24)%24:tHold;tbSync();paperMat.uniforms.tm.value=ms/1000;const dd=(ms/1000/2)%30;paperMat.uniforms.df.value=dd;const di=Math.floor(dd);if(di!==lastD){lastD=di;const de=document.getElementById('cd2');if(de){const dt=CUR[di]||new Date(DATE.getTime()-(29-di)*864e5);de.textContent='Currents · '+dt.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})}}}paperMat.uniforms.wf.value=cFrame;clouds.material.uniforms.f.value=cFrame;cloudSh.material.uniforms.f.value=cFrame;
 const hh=Math.floor(cFrame);if(hh!==lastH){lastH=hh;const ce=document.getElementById('ct2');if(ce)ce.textContent='Sun, clouds and wind · '+DSTR+' · '+String(hh).padStart(2,'0')+':00 UTC'}
-lastMs=ms;flyStep();zoomStep();spiStep();controls.update();altStep();wxStep();placeLabels();ctrStep();renderer.render(scene,camera);npMeasure()})(0);
+lastMs=ms;flyStep();zoomStep();spiStep();controls.update();altStep();wxStep();placeLabels();ctrStep();bdStep();renderer.render(scene,camera);npMeasure()})(0);
 
 const getImg=(url,w,h)=>fetch(url).then(r=>r.blob()).then(b=>createImageBitmap(b,{colorSpaceConversion:'none',premultiplyAlpha:'none'})).then(bm=>{
 const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(bm,0,0);return g.getImageData(0,0,w,h).data});
