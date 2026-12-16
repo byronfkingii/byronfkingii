@@ -3,6 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <title>Byron F. King II</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -33,31 +36,26 @@
     header {
       position: fixed; top: 0; left: 0; right: 0; z-index: 10;
       display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-      padding: 10px 16px;
+      padding: 14px max(24px, 4.4vw);
       background: linear-gradient(rgba(0,0,0,0.85), rgba(0,0,0,0.55));
       backdrop-filter: blur(8px);
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-family: var(--serif); font-size: 18px; color: var(--text); white-space: nowrap; }
-    .brand img { width: 26px; height: 26px; display: block; }
-    [role="tablist"] {
-      display: flex; gap: 4px; padding: 4px; border-radius: 999px;
-      background: rgba(239, 231, 210, 0.06); border: 1px solid var(--line);
-      overflow-x: auto; scrollbar-width: none; max-width: 100%;
-    }
-    [role="tablist"]::-webkit-scrollbar { display: none; }
+    body.space header { background: none; backdrop-filter: none; }
+    .brand { appearance: none; border: 0; background: none; cursor: pointer; padding: 0; min-height: 44px;
+             font: 400 22px "Cormorant Garamond", Georgia, "Times New Roman", serif; letter-spacing: .01em; color: #e8edf4; white-space: nowrap; }
+    .brand:focus-visible { outline: 2px solid #e8edf4; outline-offset: 3px; }
+    [role="tablist"] { display: flex; gap: clamp(20px, 2.8vw, 40px); }
     [role="tab"] {
-      appearance: none; border: 0; cursor: pointer; border-radius: 999px;
-      font: 500 14px var(--sans); color: var(--muted); background: transparent;
-      padding: 7px 16px; white-space: nowrap; transition: color .2s, background .2s;
+      appearance: none; border: 0; cursor: pointer; background: transparent; padding: 0; min-height: 44px;
+      font: 400 15px var(--sans); color: rgba(232, 237, 244, .78); white-space: nowrap; transition: color .2s;
+      border-bottom: 1px solid transparent;
     }
-    [role="tab"]:hover { color: var(--text); }
-    [role="tab"][aria-selected="true"] { color: #10180f; background: var(--tab-color, var(--sun)); }
-    [role="tab"]:focus-visible { outline: 2px solid var(--tab-color, var(--sun)); outline-offset: 2px; }
-    [data-tab="home"] { --tab-color: var(--sun); }
-    [data-tab="kitchen"] { --tab-color: var(--kitchen); }
-    [data-tab="maps"] { --tab-color: var(--maps); }
-    [data-tab="projects"] { --tab-color: var(--projects); }
-    [data-tab="notes"] { --tab-color: var(--notes); }
+    [role="tab"]:hover { color: #fff; }
+    [role="tab"][aria-selected="true"] { color: #fff; border-bottom-color: currentColor; }
+    [role="tab"]:focus-visible { outline: 2px solid #e8edf4; outline-offset: 3px; }
+    .menu-btn { display: none; appearance: none; border: 0; background: transparent; color: #e8edf4; width: 44px; height: 44px;
+                align-items: center; justify-content: center; cursor: pointer; }
+    .menu-btn:focus-visible { outline: 2px solid #e8edf4; outline-offset: 2px; }
 
     /* Home */
     #globe { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
@@ -130,8 +128,14 @@
     .lede { color: var(--muted); max-width: 60ch; margin: 0 0 2.5rem; font-size: 18px; }
     #kitchen { --sec: var(--kitchen); }
     #maps { --sec: var(--maps); }
-    #projects { --sec: var(--projects); }
-    #notes { --sec: var(--notes); }
+    #work { --sec: var(--projects); }
+    #notes, #research { --sec: var(--notes); }
+    #about { --sec: var(--kitchen); }
+    #contact { --sec: var(--sun); }
+    .links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+    .links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 22px;
+               font: 500 14px var(--mono); color: var(--text); text-decoration: none; border: 1px solid var(--line); }
+    .links a:hover, .links a:focus-visible { color: var(--sec); border-color: var(--sec); outline: none; }
 
     .card { background: linear-gradient(160deg, var(--panel-2), var(--panel)); border: 1px solid var(--line);
             border-radius: 22px; padding: 28px; margin-bottom: 20px; position: relative; overflow: hidden; }
@@ -158,10 +162,13 @@
     .empty { font-family: var(--mono); font-size: 14px; color: var(--muted); border: 1px dashed rgba(239,231,210,.2);
              border-radius: 22px; padding: 28px 24px; }
 
-    @media (max-width: 680px) {
-      .brand { display: none; }
-      header { justify-content: center; }
-      [role="tab"] { padding: 7px 12px; }
+    @media (max-width: 760px) {
+      .menu-btn { display: inline-flex; }
+      [role="tablist"] { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; gap: 0;
+                         padding: 4px max(24px, 4.4vw) 16px; background: rgba(0,0,0,.92); backdrop-filter: blur(8px); }
+      header.open [role="tablist"] { display: flex; }
+      [role="tab"] { text-align: left; font-size: 17px; border-bottom: 0; }
+      [role="tab"][aria-selected="true"] { text-decoration: underline; text-underline-offset: 6px; }
       .step { grid-template-columns: 1fr; gap: 10px; }
       .card { padding: 22px; }
     }
@@ -169,33 +176,31 @@
 </head>
 <body>
   <header>
-    <span class="brand" aria-hidden="true">
-      <img src="/eclipse-logo.png" alt="" width="26" height="26">
-    </span>
-    <nav role="tablist" aria-label="Sections">
-      <button role="tab" id="tab-home" data-tab="home" aria-controls="home">Home</button>
-      <button role="tab" id="tab-kitchen" data-tab="kitchen" aria-controls="kitchen">Kitchen</button>
+    <button class="brand" type="button" data-go="home">Byron F. King II</button>
+    <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="sections"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 7h16M3 15h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    <nav role="tablist" id="sections" aria-label="Sections">
+      <button role="tab" id="tab-work" data-tab="work" aria-controls="work">Work</button>
+      <button role="tab" id="tab-research" data-tab="research" aria-controls="research">Research</button>
       <button role="tab" id="tab-maps" data-tab="maps" aria-controls="maps">Maps</button>
-      <button role="tab" id="tab-projects" data-tab="projects" aria-controls="projects">Projects</button>
-      <button role="tab" id="tab-notes" data-tab="notes" aria-controls="notes">Notes</button>
+      <button role="tab" id="tab-about" data-tab="about" aria-controls="about">About</button>
+      <button role="tab" id="tab-contact" data-tab="contact" aria-controls="contact">Contact</button>
     </nav>
   </header>
 
   <iframe id="globe" src="/eclipse/?embed=1" title="A total solar eclipse: the moon slides across the sun to reveal the corona, traced live from real daily magnetic field data across solar cycle 24 (2008 to 2019)."></iframe>
 
-  <section class="page" id="home" role="tabpanel" aria-labelledby="tab-home">
+  <section class="page" id="home" aria-label="Home">
     <div class="intro">
       <p class="kicker">Geographer</p>
       <h1>Byron F. King II</h1>
       <div class="actions">
-        <a class="btn primary" href="#projects">See my work</a>
-        <a class="btn" href="#maps">Maps</a>
+        <a class="btn primary" href="#work">See my work</a>
+        <a class="btn" href="#contact">Get in touch</a>
       </div>
     </div>
-    <p class="eclipse-credit">Magnetic field data: NSO/GONG · potential-field model traced live in your browser · <a href="/earth/" style="color: inherit; pointer-events: auto">the globe</a></p>
   </section>
 
-  <section class="page" id="kitchen" role="tabpanel" aria-labelledby="tab-kitchen">
+  <section class="page" id="kitchen" aria-label="Kitchen">
     <div class="wrap">
       <p class="eyebrow">Kitchen</p>
       <h2>How cooking works</h2>
@@ -242,9 +247,9 @@
     </div>
   </section>
 
-  <section class="page" id="projects" role="tabpanel" aria-labelledby="tab-projects">
+  <section class="page" id="work" role="tabpanel" aria-labelledby="tab-work">
     <div class="wrap">
-      <p class="eyebrow">Projects</p>
+      <p class="eyebrow">Work</p>
       <h2>Things I'm building</h2>
       <p class="lede">Games, simulations and tools, built from the ground up.</p>
       <article class="card">
@@ -265,7 +270,50 @@
     </div>
   </section>
 
-  <section class="page" id="notes" role="tabpanel" aria-labelledby="tab-notes">
+  <section class="page" id="research" role="tabpanel" aria-labelledby="tab-research">
+    <div class="wrap">
+      <p class="eyebrow">Research</p>
+      <h2>Research</h2>
+      <p class="lede">Papers, data and ongoing questions in geography.</p>
+      <ul class="links" aria-label="Research profiles">
+        <li><a href="https://orcid.org/0009-0002-5278-4081" target="_blank" rel="me noopener">ORCID</a></li>
+      </ul>
+      <div class="empty" style="margin-top: 24px">First paper coming soon.</div>
+    </div>
+  </section>
+
+  <section class="page" id="about" role="tabpanel" aria-labelledby="tab-about">
+    <div class="wrap">
+      <p class="eyebrow">About</p>
+      <h2>About</h2>
+      <p class="lede">Geographer. I make maps, simulations and tools, write recipes as ratios and reasons, and read about math, language and philosophy.</p>
+      <p style="margin: 0; color: var(--muted)">More: <a href="#kitchen" style="color: var(--text)">the kitchen</a> · <a href="#notes" style="color: var(--text)">notes</a> · <a href="/earth/" style="color: var(--text)">the globe</a></p>
+
+      <h3 style="margin-top: 3rem">About the eclipse</h3>
+      <p style="margin: .5rem 0 0; color: var(--muted); max-width: 60ch">The corona on the home page is a model, not a photograph. Each day from December 2008 to December 2019 (all of solar cycle 24) starts from a real map of the Sun's surface magnetic field. Your browser rebuilds the field above the surface with a potential-field source-surface model and traces its field lines live as the moon crosses the sun.</p>
+      <p style="margin: .75rem 0 0; color: var(--muted); max-width: 60ch">Magnetic field data: National Solar Observatory, Global Oscillation Network Group (NSO/GONG). Sun orientation: SunPy.</p>
+    </div>
+  </section>
+
+  <section class="page" id="contact" role="tabpanel" aria-labelledby="tab-contact">
+    <div class="wrap">
+      <p class="eyebrow">Contact</p>
+      <h2>Get in touch</h2>
+      <p class="lede">@byronfkingii everywhere. Message me on any of these.</p>
+      <ul class="links" aria-label="Social accounts">
+        <li><a href="https://www.instagram.com/byronfkingii/" target="_blank" rel="me noopener">Instagram</a></li>
+        <li><a href="https://bsky.app/profile/byronfkingii.bsky.social" target="_blank" rel="me noopener">Bluesky</a></li>
+        <li><a href="https://x.com/byronfkingii" target="_blank" rel="me noopener">X</a></li>
+        <li><a href="https://www.threads.com/@byronfkingii" target="_blank" rel="me noopener">Threads</a></li>
+        <li><a href="https://www.facebook.com/byronfkingii" target="_blank" rel="me noopener">Facebook</a></li>
+        <li><a href="https://www.reddit.com/user/byronfkingii/" target="_blank" rel="me noopener">Reddit</a></li>
+        <li><a href="https://discord.com/app" data-copy="byronfkingii" target="_blank" rel="me noopener" title="Copy my Discord username">Discord</a></li>
+        <li><a href="https://github.com/byronfkingii" target="_blank" rel="me noopener">GitHub</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="page" id="notes" aria-label="Notes">
     <div class="wrap">
       <p class="eyebrow">Notes</p>
       <h2>Notes</h2>
@@ -297,14 +345,24 @@
     const tabs = [...document.querySelectorAll('[role="tab"]')];
     const pages = [...document.querySelectorAll('.page')];
     const canvas = document.getElementById("globe");
+    const header = document.querySelector("header"), menuBtn = document.querySelector(".menu-btn");
+    menuBtn.addEventListener("click", () => {
+      const open = header.classList.toggle("open");
+      menuBtn.setAttribute("aria-expanded", String(open));
+      menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    });
+    document.querySelector(".brand").addEventListener("click", () => show("home"));
     let globeOn = false;
 
+    const ALIAS = { projects: "work" };      // old links keep working
     function show(name, focus) {
-      if (!tabs.some(t => t.dataset.tab === name)) name = "home";
+      name = ALIAS[name] || name;
+      if (!pages.some(p => p.id === name)) name = "home";
+      header.classList.remove("open"); menuBtn.setAttribute("aria-expanded", "false");
       tabs.forEach(t => {
         const on = t.dataset.tab === name;
         t.setAttribute("aria-selected", on);
-        t.tabIndex = on ? 0 : -1;
+        t.tabIndex = on || (name !== "home" ? false : t === tabs[0]) ? 0 : -1;
         if (on && focus) t.focus();
       });
       pages.forEach(p => p.classList.toggle("active", p.id === name));
