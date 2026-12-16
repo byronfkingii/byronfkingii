@@ -6,7 +6,7 @@ const PORT = process.env.PORT || 10000;
 const ROOT = path.join(__dirname, "public");
 const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript",
   ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".ico": "image/x-icon", ".json": "application/json",
-  ".webp": "image/webp" };
+  ".webp": "image/webp", ".txt": "text/plain; charset=utf-8" };
 
 // The globe's daily data (yesterday's clouds, rain and snow, wind, currents, snow and sea ice) is rebuilt
 // every morning by .github/workflows/earth-daily.yml and published to the "earth-data" branch.
@@ -72,6 +72,7 @@ http.createServer((req, res) => {
     const ext = path.extname(target);
     const headers = { "Content-Type": TYPES[ext] || "application/octet-stream" };
     if (target.includes(path.sep + "earth" + path.sep) && ext !== ".html") headers["Cache-Control"] = "public, max-age=604800";
+    if (target.includes(path.sep + "eclipse" + path.sep) && ext !== ".html") headers["Cache-Control"] = "public, max-age=604800";
     res.writeHead(200, headers);
     res.end(data);
   });

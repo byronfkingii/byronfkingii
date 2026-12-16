@@ -1,0 +1,834 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Eclipse · Byron F. King II</title>
+<script>if (/[?&]embed=1/.test(location.search)) document.documentElement.classList.add('embed');</script>
+<meta name="description" content="Byron F. King II, geographer.">
+<meta name="claude:search" content="Byron F. King II personal website homepage: geographer. Hero is a live WebGL total solar eclipse: the moon slides across the sun to reveal a corona traced from real daily magnetic field data across solar cycle 24, 2008 to 2019. Serif name, menu, eclipse loop, pause button, NSO/GONG credit.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Space+Grotesk:wght@400&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { color-scheme: dark; --bg: #000; --fg: #e8edf4; --soft: #c4cbd4; --dim: #9aa3ae; --line: #4a525c;
+    --serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif; --sans: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font-family: var(--sans); }
+  a { color: var(--fg); text-decoration: none; }
+  a:hover { color: #fff; }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+  .hero { position: relative; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; background: #000; }
+  .hero canvas, .hero .still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .hero .still { opacity: 0; transition: opacity .6s; }
+  .hero.static .still { opacity: 1; }
+  .hero.static canvas { visibility: hidden; }
+  header { position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    padding: max(24px, env(safe-area-inset-top)) max(24px, 4.4vw) 0; }
+  .wordmark { font-family: var(--serif); font-size: 22px; letter-spacing: .01em; }
+  nav { display: flex; gap: clamp(20px, 2.8vw, 40px); font-size: 15px; }
+  nav a { display: inline-flex; align-items: center; min-height: 44px; }
+  .menu-btn { display: none; }
+  .intro { position: absolute; left: max(24px, 4.4vw); bottom: 72px; display: flex; flex-direction: column; gap: 16px; max-width: min(640px, calc(100% - 48px)); }
+  .kicker { margin: 0; font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: var(--dim); }
+  h1 { margin: 0; font-family: var(--serif); font-weight: 300; font-size: clamp(48px, 6.1vw, 88px); line-height: .98; letter-spacing: -.01em; }
+  .lede { margin: 0; font-size: 18px; line-height: 1.5; color: var(--soft); text-wrap: pretty; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+  .btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border-radius: 22px; font-size: 15px; border: 1px solid var(--line); }
+  .btn.primary { background: var(--fg); color: #0a0b0d; border-color: var(--fg); font-weight: 500; }
+  .btn.primary:hover { color: #0a0b0d; background: #fff; }
+  .now { position: absolute; right: max(24px, 4.4vw); bottom: 72px; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; text-align: right; }
+  #date { margin: 0; font-family: 'Space Grotesk', var(--sans); font-size: 22px; font-variant-numeric: tabular-nums; min-height: 1.3em; }
+  .now small { font-size: 13px; color: var(--dim); }
+  #pause { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 22px; border: 1px solid var(--line);
+    background: transparent; color: var(--fg); cursor: pointer; }
+  #pause:hover { border-color: var(--fg); }
+  .credit { position: absolute; left: 24px; right: 24px; bottom: max(18px, env(safe-area-inset-bottom)); margin: 0; text-align: center; font-size: 12px; color: var(--dim); }
+  #bar, #status, #buf, #fps { display: none !important; }
+  /* embedded on the home page: the site supplies the menu, name and credit */
+  html.embed header, html.embed .intro, html.embed .credit { display: none; }
+  @media (max-width: 760px) {
+    nav { display: none; }
+    .menu-btn { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 0; background: transparent; color: var(--fg); }
+    .intro { bottom: 120px; gap: 12px; }
+    .lede { font-size: 16px; }
+    .now { left: max(24px, 4.4vw); right: auto; bottom: 52px; flex-direction: row; align-items: center; text-align: left; }
+    .now small { display: none; }
+    #date { font-size: 16px; }
+    .credit { text-align: left; }
+    .hero canvas, .hero .still { height: 64%; }
+    html.embed .now { left: auto; right: max(16px, 4.4vw); bottom: 40px; }
+  }
+</style>
+</head>
+<body>
+<section class="hero" id="hero" aria-label="Introduction">
+  <img class="still" src="corona-totality.jpg" alt="">
+  <canvas id="c" width="1920" height="1080" role="img" aria-label="The solar corona around the moon during a total eclipse, traced from real magnetic field data"></canvas>
+  <header>
+    <a class="wordmark" href="#">Byron F. King II</a>
+    <nav aria-label="Main">
+      <a href="#work">Work</a>
+      <a href="#research">Research</a>
+      <a href="#maps">Maps</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <button class="menu-btn" type="button" aria-label="Open menu"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 7h16M3 15h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  </header>
+  <div class="intro">
+    <p class="kicker">Geographer</p>
+    <h1>Byron F. King II</h1>
+    <p class="lede">[One line about the places, people and patterns you study.]</p>
+    <div class="actions">
+      <a class="btn primary" href="#work">See my work</a>
+      <a class="btn" href="#contact">Get in touch</a>
+    </div>
+  </div>
+  <div class="now">
+    <p id="date" aria-live="off"></p>
+    <small>Solar cycle 24 · live magnetic field</small>
+    <button id="pause" type="button" aria-label="Pause the animation"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path id="pauseIcon" d="M4 2v10M10 2v10" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="currentColor"/></svg></button>
+  </div>
+  <p class="credit">Magnetic field data: NSO/GONG · potential-field model traced live in your browser</p>
+  <!-- the simulation's own controls, kept for its code but hidden on the homepage -->
+  <div id="bar">
+    <button id="play" disabled>Pause</button><button id="eclipse" disabled>Eclipse</button>
+    <input id="timeline" type="range" min="0" max="1" step="0.01" value="0" disabled>
+    <input id="speed" type="range" min="0" max="100" step="1"><b id="speedv"></b>
+    <input id="tan" type="range" min="-1" max="2" step="0.1" value="1"><b id="tanv">+1.0</b>
+    <span id="fps"></span>
+  </div>
+  <div id="buf"></div><div id="status"></div>
+</section>
+<script>
+{
+// ---------------------------------------------------------------- settings
+const W = 1920, H = 1080, R = 0.16 * H, CX = W / 2, CY = H / 2;
+const FALL = 3.1, GAIN = 0.1, EXPO = 1.9, COPIES = 3, M = 12;
+const NT = 128, NP = 256, NR = 80;        // field grid: colatitude, longitude, log-radius
+const STEPS = 192, HSTEP = 0.02;          // tracing: steps per line, step = HSTEP * r
+const N = 64;                             // morph points per line
+const LW = 128, LH = 100, NLINE = 12700;  // line slots (128 x 100 >= 12,700 footpoints)
+const RING = 8;                           // days kept on the GPU
+const THR = 8.0;                          // degrees of shape change per day before a line fades instead of morphing
+const TW = 4096;
+
+const canvas = document.getElementById('c');
+const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, preserveDrawingBuffer: true, premultipliedAlpha: false, powerPreference: 'high-performance' });
+const statusEl = document.getElementById('status');
+const heroEl = document.getElementById('hero');
+function fail(msg) { heroEl.classList.add('static'); throw new Error(msg); }   // no live corona: show the still
+if (!gl) fail('WebGL2 is not available in this browser.');
+if (!gl.getExtension('EXT_color_buffer_float')) fail('This graphics card or browser cannot render to float textures.');
+const floatBlend = !!gl.getExtension('EXT_float_blend');
+
+function makeTex(fmt, w, h, filter = gl.NEAREST) {
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texStorage2D(gl.TEXTURE_2D, 1, fmt, w, h);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
+  return t;
+}
+function makeFbo(tex) {
+  const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+  if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) fail('Float framebuffer not supported.');
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  return f;
+}
+
+function compile(vs, fs) {
+  const p = gl.createProgram();
+  for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
+    const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) fail('Shader error: ' + gl.getShaderInfoLog(s));
+    gl.attachShader(p, s);
+  }
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) fail('Link error: ' + gl.getProgramInfoLog(p));
+  return p;
+}
+
+
+// ---------------------------------------------------------------- field: angular maps, 3D grid, tracing
+const HDR = `#version 300 es
+precision highp float; precision highp int; precision highp sampler2D; precision highp sampler2DArray; precision highp sampler3D;
+const float PI = 3.141592653589793, TAU = 6.283185307179586;
+const int NT = ${NT}, NP = ${NP}, NR = ${NR}, LMAX = __LMAX__, STEPS = ${STEPS}, N = ${N}, LW = ${LW};
+const float RSS = __RSS__;
+`;
+const VS_FULL2 = `#version 300 es
+void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }`;
+// S_l, dS_l/dtheta, (1/sin) dS_l/dphi for one l on the (phi, theta) grid
+const FS_ANG = () => HDR + `
+uniform sampler2D u_leg; uniform sampler2D u_coef; uniform int u_l;
+out vec4 o;
+void main() {
+  int j = int(gl_FragCoord.x), i = int(gl_FragCoord.y);
+  float phi = (float(j) + 0.5) * TAU / float(NP), th = (float(i) + 0.5) * PI / float(NT);
+  float c1 = cos(phi), s1 = sin(phi), c = 1.0, s = 0.0;
+  int base = u_l * (u_l + 1) / 2;
+  float S = 0.0, dS = 0.0, pS = 0.0;
+  for (int m = 0; m <= u_l; m++) {
+    vec2 g = texelFetch(u_coef, ivec2(m, u_l), 0).xy;
+    vec2 pd = texelFetch(u_leg, ivec2(base + m, i), 0).xy;
+    float f = m == 0 ? 1.0 : 1.4142135623730951, a = g.x * c + g.y * s;
+    S += f * pd.x * a; dS += f * pd.y * a; pS += f * pd.x * float(m) * (g.y * c - g.x * s);
+    float cn = c * c1 - s * s1; s = s * c1 + c * s1; c = cn;      // cos/sin((m+1) phi) by rotation
+  }
+  o = vec4(S, dS, pS / max(sin(th), 1e-6), 0.0);
+}`;
+// B in Cartesian components on one radial layer
+const FS_FIELD = () => HDR + `
+uniform sampler2DArray u_ang; uniform sampler2D u_rad; uniform int u_k;
+out vec4 o;
+void main() {
+  int j = int(gl_FragCoord.x), i = int(gl_FragCoord.y);
+  float Br = 0.0, Bt = 0.0, Bp = 0.0;
+  for (int l = 1; l <= LMAX; l++) {
+    vec4 a = texelFetch(u_ang, ivec3(j, i, l), 0); vec2 AT = texelFetch(u_rad, ivec2(l, u_k), 0).xy;
+    Br += AT.x * a.x; Bt += AT.y * a.y; Bp += AT.y * a.z;
+  }
+  float phi = (float(j) + 0.5) * TAU / float(NP), th = (float(i) + 0.5) * PI / float(NT);
+  float st = sin(th), ct = cos(th), sp = sin(phi), cp = cos(phi);
+  o = vec4(Br * st * cp + Bt * ct * cp - Bp * sp, Br * st * sp + Bt * ct * sp + Bp * cp, Br * ct - Bt * st, Br);
+}`;
+const FIELD_AT = `
+uniform sampler3D u_field;
+vec3 fieldAt(vec3 X) {
+  float r = length(X);
+  float w = log(clamp(r, 1.0, RSS)) / log(RSS);
+  vec3 tc = vec3(atan(X.y, X.x) / TAU, acos(clamp(X.z / r, -1.0, 1.0)) / PI, w);
+  return texture(u_field, tc).xyz;
+}`;
+// seeds: footpoint position and the sign that makes the first step go outward
+const FS_SEED = () => HDR + FIELD_AT + `
+uniform sampler2D u_seedLL; uniform float u_seedR; uniform int u_n;
+out vec4 o;
+void main() {
+  ivec2 p = ivec2(gl_FragCoord.xy); int idx = p.y * LW + p.x;
+  if (idx >= u_n) { o = vec4(0.0); return; }
+  vec2 ll = texelFetch(u_seedLL, p, 0).xy;
+  vec3 X = u_seedR * vec3(cos(ll.x) * cos(ll.y), cos(ll.x) * sin(ll.y), sin(ll.x));
+  o = vec4(X, dot(fieldAt(X), X) >= 0.0 ? 1.0 : -1.0);
+}`;
+const FS_START = () => HDR + `
+uniform sampler2D u_seed; out vec4 o;
+void main() { vec4 s = texelFetch(u_seed, ivec2(gl_FragCoord.xy), 0); o = vec4(s.xyz, 0.0); }`;
+// one RK4 step for every line (below the source surface), radial above it, frozen when finished
+const FS_STEP = () => HDR + FIELD_AT + `
+uniform sampler2DArray u_prev; uniform int u_layer; uniform sampler2D u_seed;
+out vec4 o;
+float sg;
+vec3 dirAt(vec3 Y) { vec3 b = fieldAt(Y); float n = length(b); return n > 0.0 ? sg * b / n : vec3(0.0); }
+void main() {
+  ivec2 p = ivec2(gl_FragCoord.xy);
+  vec4 st = texelFetch(u_prev, ivec3(p, u_layer), 0);
+  sg = texelFetch(u_seed, p, 0).w;
+  vec3 X = st.xyz; float r = length(X);
+  if (sg == 0.0 || r <= 1.0001 || r >= 7.999) { o = st; return; }
+  float h = ${HSTEP} * r; vec3 Xn;
+  if (r >= RSS) Xn = X / r * min(r + h, 8.0);
+  else {
+    vec3 k1 = dirAt(X), k2 = dirAt(X + 0.5 * h * k1), k3 = dirAt(X + 0.5 * h * k2), k4 = dirAt(X + h * k3);
+    Xn = X + h / 6.0 * (k1 + 2.0 * k2 + 2.0 * k3 + k4);
+  }
+  float rn = length(Xn);
+  if (rn < 1.0) { Xn = Xn / rn; rn = 1.0; }
+  o = vec4(Xn, st.w + length(Xn - X) / (0.5 * (r + rn)));
+}`;
+const STEP_AT = `
+uniform sampler2DArray u_tA, u_tB;
+vec4 stepAt(ivec2 p, int s) { return (s & 1) == 0 ? texelFetch(u_tA, ivec3(p, s >> 1), 0) : texelFetch(u_tB, ivec3(p, s >> 1), 0); }`;
+// per line: line weight, present / closed flags, max height, total length parameter
+const FS_META = () => HDR + FIELD_AT + STEP_AT + `
+uniform sampler2D u_seed; uniform float u_bscale;
+out vec4 o;
+void main() {
+  ivec2 p = ivec2(gl_FragCoord.xy);
+  float sg = texelFetch(u_seed, p, 0).w;
+  vec4 e = stepAt(p, STEPS - 1); float re = length(e.xyz);
+  float maxr = 0.0;
+  for (int s = 0; s < STEPS; s += 2) maxr = max(maxr, length(stepAt(p, s).xyz));
+  maxr = max(maxr, re);
+  bool done = re <= 1.0001 || re >= 7.999;
+  bool present = sg != 0.0 && done && maxr >= 1.04 && e.w > 0.0;
+  bool closed = re < 2.0;
+  float lw = 1.0;
+  if (!closed) { vec3 d = e.xyz / re; float brs = dot(fieldAt(d * RSS * 0.999), d); lw = 0.3 + 0.7 * exp(-pow(brs / u_bscale, 2.0)); }
+  o = vec4(present ? lw : 0.0, (present ? 1.0 : 0.0) + (closed ? 2.0 : 0.0), maxr, e.w);
+}`;
+// N points per line, evenly spaced in the length parameter (so point j matches from day to day)
+const FS_RES = () => HDR + STEP_AT + `
+uniform sampler2DArray u_meta; uniform int u_slot;
+out vec4 o;
+void main() {
+  int x = int(gl_FragCoord.x), y = int(gl_FragCoord.y);
+  int line = y * 32 + x / N, j = x % N;
+  ivec2 lt = ivec2(line % LW, line / LW);
+  vec4 meta = texelFetch(u_meta, ivec3(lt, u_slot), 0);
+  if (meta.x <= 0.0) { o = vec4(0.0); return; }
+  float target = meta.w * float(j) / float(N - 1);
+  int lo = 0, hi = STEPS - 1;
+  for (int it = 0; it < 9; it++) { if (hi - lo <= 1) break; int mid = (lo + hi) / 2; if (stepAt(lt, mid).w <= target) lo = mid; else hi = mid; }
+  vec4 a = stepAt(lt, lo), b = stepAt(lt, hi);
+  float t = b.w > a.w ? clamp((target - a.w) / (b.w - a.w), 0.0, 1.0) : 0.0;
+  if (j == N - 1) { a = stepAt(lt, STEPS - 1); t = 0.0; }
+  o = vec4(mix(a.xyz, b.xyz, t), 0.0);
+}`;
+// does each line morph smoothly from the day before? (same type, angular change under THR per day)
+const FS_CONT = () => HDR + `
+uniform sampler2DArray u_meta, u_res; uniform int u_slot, u_prev; uniform float u_gap;
+out vec4 o;
+void main() {
+  ivec2 lt = ivec2(gl_FragCoord.xy); int line = lt.y * LW + lt.x;
+  if (u_prev < 0) { o = vec4(0.0); return; }
+  vec4 a = texelFetch(u_meta, ivec3(lt, u_slot), 0), b = texelFetch(u_meta, ivec3(lt, u_prev), 0);
+  bool pa = mod(a.y, 2.0) >= 1.0, pb = mod(b.y, 2.0) >= 1.0;
+  if (!pa || !pb || (a.y >= 2.0) != (b.y >= 2.0)) { o = vec4(0.0); return; }
+  float acc = 0.0;
+  for (int j = 0; j < N; j++) {
+    ivec2 q = ivec2((line % 32) * N + j, line / 32);
+    vec3 P = texelFetch(u_res, ivec3(q, u_slot), 0).xyz, Q = texelFetch(u_res, ivec3(q, u_prev), 0).xyz;
+    float rr = 0.5 * (length(P) + length(Q)); vec3 d = (P - Q) / rr; acc += dot(d, d);
+  }
+  float deg = degrees(sqrt(acc / float(N)));
+  o = vec4(deg < ${THR.toFixed(2)} * u_gap ? 1.0 : 0.0, deg, 0.0, 0.0);
+}`;
+
+// ---------------------------------------------------------------- per frame: morph control points, then strands
+// pass 1: for each active line and point j: Catmull-Rom through the days where the line morphs, or a cross-fade
+// between its old and new shape where it changed too much (two outputs: A = main / old, B = new)
+const FS_CTRL = () => HDR + `
+uniform sampler2DArray u_meta, u_res, u_cont; uniform sampler2D u_active;
+uniform mat3 u_rot; uniform float u_T; uniform int u_kmin, u_kmax, u_nact;
+uniform int u_slotOf[16];      // day (relative to u_kmin - 1) -> ring slot
+layout(location = 0) out vec4 oA; layout(location = 1) out vec4 oB;
+int slotOf(int k) { return u_slotOf[clamp(k - u_kmin + 1, 0, 15)]; }
+bool has(int k) { return k >= u_kmin - 1 && k <= u_kmax; }
+void main() {
+  int i = int(gl_FragCoord.y) * ${TW} + int(gl_FragCoord.x);
+  int a = i / N, j = i % N;
+  if (a >= u_nact) { oA = vec4(0.0); oB = vec4(0.0); return; }
+  vec4 info = texelFetch(u_active, ivec2(a % ${TW}, a / ${TW}), 0);
+  int line = int(info.x); ivec2 lt = ivec2(line % LW, line / LW); ivec2 q = ivec2((line % 32) * N + j, line / 32);
+  float Tl = u_T + info.w - 0.5;                 // this line's own clock, shifted by up to half a day
+  int k0 = int(floor(Tl)); float f = Tl - float(k0);
+  vec4 m0 = has(k0) ? texelFetch(u_meta, ivec3(lt, slotOf(k0)), 0) : vec4(0.0);
+  vec4 m1 = has(k0 + 1) ? texelFetch(u_meta, ivec3(lt, slotOf(k0 + 1)), 0) : vec4(0.0);
+  bool p0 = mod(m0.y, 2.0) >= 1.0, p1 = mod(m1.y, 2.0) >= 1.0;
+  bool c1 = p0 && p1 && has(k0 + 1) && texelFetch(u_cont, ivec3(lt, slotOf(k0 + 1)), 0).x > 0.5;
+  vec3 P1 = p0 ? texelFetch(u_res, ivec3(q, slotOf(k0)), 0).xyz : vec3(0.0);
+  vec3 P2 = p1 ? texelFetch(u_res, ivec3(q, slotOf(k0 + 1)), 0).xyz : vec3(0.0);
+  if (c1) {
+    bool cm = has(k0 - 1) && texelFetch(u_cont, ivec3(lt, slotOf(k0)), 0).x > 0.5;
+    bool cp = has(k0 + 2) && texelFetch(u_cont, ivec3(lt, slotOf(k0 + 2)), 0).x > 0.5;
+    vec3 P0 = cm ? texelFetch(u_res, ivec3(q, slotOf(k0 - 1)), 0).xyz : P1;
+    vec3 P3 = cp ? texelFetch(u_res, ivec3(q, slotOf(k0 + 2)), 0).xyz : P2;
+    vec3 P = 0.5 * (2.0 * P1 + (P2 - P0) * f + (2.0 * P0 - 5.0 * P1 + 4.0 * P2 - P3) * f * f + (3.0 * P1 - P0 - 3.0 * P2 + P3) * f * f * f);
+    oA = vec4(u_rot * P, mix(m0.x, m1.x, f)); oB = vec4(0.0);
+  } else {
+    float s = smoothstep(0.25, 0.75, f);         // old shape fades out, new shape fades in
+    oA = vec4(u_rot * P1, p0 ? m0.x * (1.0 - s) : 0.0);
+    oB = vec4(u_rot * P2, p1 ? m1.x * s : 0.0);
+  }
+}`;
+// pass 2: strands (same drawing as before), one instance per segment of an active line
+const VS_LINES = () => HDR + `
+uniform sampler2D u_cur, u_active; uniform highp isampler2D u_list; uniform int u_useList;
+uniform float u_spread; uniform int u_k; uniform float u_tan, u_tanNorm;
+out float v_w; out float v_d;
+const vec2 RES = vec2(${W}.0, ${H}.0); const vec2 C = vec2(${CX}.0, ${CY}.0); const float R = ${R};
+const float MMAX = ${M}.0;
+int ps;
+vec4 cp(int j) { int i = ps + clamp(j, 0, N - 1); return texelFetch(u_cur, ivec2(i % ${TW}, i / ${TW}), 0); }
+vec4 P0, P1, P2, P3; bool first, last; float hs;
+vec3 bsp(float t) { float t2 = t*t, t3 = t2*t, u = 1.0 - t;
+  return (u*u*u)/6.0*P0.xyz + (3.0*t3 - 6.0*t2 + 4.0)/6.0*P1.xyz + (-3.0*t3 + 3.0*t2 + 3.0*t + 1.0)/6.0*P2.xyz + t3/6.0*P3.xyz; }
+vec3 pos(float t) { if (first && t <= 0.0) return P1.xyz; if (last && t >= 1.0) return P2.xyz; return bsp(t); }
+vec2 scr(vec3 q) { float rho = length(q.xy); float o = u_spread * (hs - 0.5) * clamp(rho - 1.0, 0.0, 2.0);
+  vec2 hv = q.xy + (rho > 0.0 ? vec2(-q.y, q.x) / rho * o : vec2(0.0)); return vec2(C.x + hv.x * R, C.y - hv.y * R); }
+float wgt(vec3 q) { float rho = length(q.xy); return exp(-pow(q.z / (0.55 * max(rho, 1.0)), 2.0)) * step(1.0, rho); }
+void main() {
+  int li = gl_InstanceID / (N - 1), J = gl_InstanceID % (N - 1);
+  int a = u_useList == 1 ? texelFetch(u_list, ivec2(li % ${TW}, li / ${TW}), 0).x : li;
+  ps = a * N;
+  P1 = cp(J); P2 = cp(J + 1);
+  if (max(P1.w, P2.w) <= 0.0) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); v_w = 0.0; v_d = 0.0; return; }
+  P0 = cp(J - 1); P3 = cp(J + 2);
+  vec4 info = texelFetch(u_active, ivec2(a % ${TW}, a / ${TW}), 0);
+  hs = u_k == 1 ? info.y : info.z;
+  first = J == 0; last = J == N - 2;
+  int j = gl_VertexID / 2; float side = (gl_VertexID % 2 == 0) ? -1.0 : 1.0;
+  float t = float(j) / MMAX, dt = 1.0 / MMAX;
+  vec3 q = pos(t); vec2 p = scr(q);
+  vec3 qa = pos(t + dt), qb = pos(t - dt);
+  vec2 dir = scr(qa) - scr(qb);
+  vec3 tg = qa - qb; float sn = length(tg.xy) / max(length(tg), 1e-9);
+  float shade = u_tan == 0.0 ? 1.0 : pow(max(sn, 0.15), u_tan) / u_tanNorm;
+  float L = length(dir); vec2 n = L > 1e-6 ? vec2(-dir.y, dir.x) / L : vec2(0.0, 1.0);
+  vec2 sp = p + n * side;
+  float lw = (j == ${M}) ? P2.w : P1.w;
+  v_w = wgt(q) * lw * shade; v_d = side;
+  vec2 g = vec2(sp.x + 0.5, RES.y - sp.y - 0.5);
+  gl_Position = vec4(g / RES * 2.0 - 1.0, 0.0, 1.0);
+}`;
+const FS_LINES = `#version 300 es
+precision highp float;
+in float v_w; in float v_d;
+uniform float u_dayw;
+out vec4 o;
+const vec2 C = vec2(${CX}.0, ${CY}.0); const float R = ${R};
+void main() {
+  vec2 pp = vec2(gl_FragCoord.x - 0.5, ${H}.0 - gl_FragCoord.y - 0.5);
+  float rad = max(length(pp - C) / R, 1.0);
+  float tent = max(1.0 - abs(v_d), 0.0);
+  o = vec4(u_dayw * v_w * pow(rad, -${FALL}) * ${GAIN} * tent, 0.0, 0.0, 0.0);
+}`;
+
+const VS_FULL = `#version 300 es
+void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }`;
+// Static per-pixel terms (disc coverage, limb, K-corona), baked once at start-up.
+const FS_BAKE = `#version 300 es
+precision highp float;
+out vec4 o;
+const vec2 C = vec2(${CX}.0, ${CY}.0); const float R = ${R};
+void main() {
+  vec2 pp = vec2(gl_FragCoord.x - 0.5, ${H}.0 - gl_FragCoord.y - 0.5);
+  float rr = length(pp - C) / R;
+  float cov, lim, kc;
+  if (rr > 1.0 - 3.0 / R && rr < 1.0 + 28.0 / R) {
+    // moon edge: 12x12 sub-samples with a 2 px tent filter (exact circle, anti-aliased)
+    cov = 0.0; lim = 0.0; kc = 0.0;
+    for (int i = 0; i < 12; i++) for (int k = 0; k < 12; k++) {
+      float ox = (float(i) + 0.5) / 12.0 * 2.0 - 1.0, oy = (float(k) + 0.5) / 12.0 * 2.0 - 1.0;
+      float wt = (1.0 - abs(ox)) * (1.0 - abs(oy)) / 36.0;
+      float rs = length(pp + vec2(ox, oy) - C) / R;
+      float out_ = rs >= 1.0 ? wt : 0.0;
+      cov += out_; lim += exp(-(rs - 1.0) * 55.0) * 0.9 * out_; kc += 0.35 * pow(max(rs, 1.0), -3.2) * out_;
+    }
+  } else {
+    cov = rr >= 1.0 ? 1.0 : 0.0;
+    lim = exp(-(rr - 1.0) * 55.0) * 0.9 * cov; kc = 0.35 * pow(max(rr, 1.0), -3.2) * cov;
+  }
+  float c = max(cov, 1e-6);
+  o = vec4(kc / c, lim / c, pow(cov, 1.0 / 2.2), 1.0);   // kcor, limb, gamma-correct coverage
+}`;
+const FS_COMP = `#version 300 es
+precision highp float;
+uniform sampler2D u_acc; uniform sampler2D u_static;
+uniform vec2 u_moon;      // moon centre offset from the sun's centre, pixels (screen, y down)
+uniform float u_vis;      // how much of the corona shows (1 in totality, ~0 while any sunlight is left)
+uniform vec4 u_glare;     // unused, unused, radius (px), strength
+uniform vec4 u_corn;      // the two cusps of the crescent (px)
+out vec4 o;
+const vec2 C = vec2(${CX}.0, ${CY}.0); const float R = ${R};
+void main() {
+  ivec2 ip = ivec2(gl_FragCoord.xy);
+  vec2 pp = vec2(gl_FragCoord.x - 0.5, ${H}.0 - gl_FragCoord.y - 0.5);
+  float acc = texelFetch(u_acc, ip, 0).r;
+  vec4 st = texelFetch(u_static, ip, 0);
+  vec3 lin = acc * vec3(0.94, 0.97, 1.0) + st.x * vec3(0.92, 0.95, 1.0);
+  vec3 col = ((1.0 - exp(-lin * ${EXPO})) + st.y) * st.z * u_vis;
+  // the sun's disc (slight limb darkening), hidden by the moon; the moon is 1 px larger so none leaks in totality
+  float ds = length(pp - C), inSun = clamp(R + 0.5 - ds, 0.0, 1.0);
+  float mu = sqrt(max(1.0 - (ds / R) * (ds / R), 0.0));
+  float outMoon = clamp(length(pp - C - u_moon) - (R + 1.0) + 0.5, 0.0, 1.0);
+  col += min(vec3(1.0, 0.985, 0.95) * (0.62 + 0.55 * mu), 1.0) * inSun * outMoon;
+  // glare from whatever sunlight is left (lies over the moon too, as in a camera or the eye)
+  // distance to the part of the sun still showing: nearest point on the sun's disc (if uncovered),
+  // on the moon's edge inside the sun, or at the two cusps
+  vec2 q = ds > R ? C + (pp - C) * (R / ds) : pp;
+  float dA = length(q - C - u_moon) >= R + 1.0 ? length(pp - q) : 1e9;
+  float dm = length(pp - C - u_moon); vec2 qb = C + u_moon + (pp - C - u_moon) * ((R + 1.0) / max(dm, 1e-3));
+  float dB = length(qb - C) <= R ? abs(dm - (R + 1.0)) : 1e9;
+  float sd = min(min(dA, dB), min(length(pp - u_corn.xy), length(pp - u_corn.zw)));
+  float g = u_glare.w * (0.65 * exp(-max(sd, 0.0) / u_glare.z) + 0.35 * exp(-max(sd, 0.0) / (4.0 * u_glare.z)));
+  col += g * vec3(0.97, 0.98, 1.0);
+  o = vec4(clamp(col, 0.0, 1.0), 1.0);
+}`;
+
+
+
+// ---------------------------------------------------------------- data + static tables
+let FD = null, LMAX = 0, NPAIR = 0;
+const b64u8 = s => { if (Uint8Array.fromBase64) return Uint8Array.fromBase64(s); const b = atob(s), u8 = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u8[i] = b.charCodeAt(i); return u8; };
+const f16 = (() => { const t = new Float32Array(65536); for (let h = 0; h < 65536; h++) { const sg = h & 0x8000 ? -1 : 1, e = (h >> 10) & 31, m = h & 1023;
+  t[h] = sg * (e === 0 ? m * 2 ** -24 : e === 31 ? (m ? NaN : Infinity) : (1 + m / 1024) * 2 ** (e - 15)); } return t; })();
+const b64f16 = s => { const u8 = b64u8(s), h = new Uint16Array(u8.buffer, u8.byteOffset, u8.byteLength / 2), o = new Float32Array(h.length); for (let i = 0; i < h.length; i++) o[i] = f16[h[i]]; return o; };
+// coefficient chunks (one file per year), fetched on demand
+const chunkData = new Map(), chunkLoading = new Set();
+function chunkOf(k) { return FD.chunks.findIndex(c => k >= c.first && k < c.first + c.count); }
+function loadChunk(ci) {
+  if (ci < 0 || chunkData.has(ci) || chunkLoading.has(ci)) return;
+  chunkLoading.add(ci);
+  const go = (tries) => fetch(FD.chunks[ci].file).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+    .then(t => { chunkData.set(ci, b64f16(t)); chunkLoading.delete(ci); })
+    .catch(() => { if (tries > 0) setTimeout(() => go(tries - 1), 2000); else { chunkLoading.delete(ci); } });
+  go(3);
+}
+function coefFor(k) {          // this day's coefficients, or null while its year is still loading
+  const ci = chunkOf(k); if (ci < 0) return null;
+  const c = chunkData.get(ci); if (!c) { loadChunk(ci); return null; }
+  const nc = FD.ncoef, j = k - FD.chunks[ci].first; return c.subarray(j * nc, (j + 1) * nc);
+}
+function manageChunks(T) {     // prefetch the next year near its start, drop years far away
+  const k = Math.floor(T), ci = chunkOf(k); loadChunk(ci); loadChunk(chunkOf(Math.min(k + 30, FD.days - 1)));
+  for (const c of chunkData.keys()) if (Math.abs(c - ci) > 1) chunkData.delete(c);
+}
+const b64f32 = s => { let u8; if (Uint8Array.fromBase64) u8 = Uint8Array.fromBase64(s); else { const b = atob(s); u8 = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u8[i] = b.charCodeAt(i); } return new Float32Array(u8.buffer, u8.byteOffset, u8.byteLength / 4); };
+function legendreTable() {             // orthonormal P_lm and dP_lm/dtheta at the grid's colatitudes (same recursion as the Python side)
+  const out = new Float32Array(NPAIR * NT * 2);
+  const p = new Float64Array((LMAX + 1) * (LMAX + 1)), at = (l, m) => l * (LMAX + 1) + m;
+  for (let i = 0; i < NT; i++) {
+    const th = (i + 0.5) * Math.PI / NT, x = Math.cos(th), s = Math.sin(th);
+    p.fill(0); p[at(0, 0)] = 1 / Math.sqrt(4 * Math.PI);
+    for (let m = 1; m <= LMAX; m++) p[at(m, m)] = -Math.sqrt((2 * m + 1) / (2 * m)) * s * p[at(m - 1, m - 1)];
+    for (let m = 0; m < LMAX; m++) p[at(m + 1, m)] = Math.sqrt(2 * m + 3) * x * p[at(m, m)];
+    for (let m = 0; m <= LMAX; m++) for (let l = m + 2; l <= LMAX; l++) {
+      const a = Math.sqrt((4 * l * l - 1) / (l * l - m * m)), b = Math.sqrt(((l - 1) ** 2 - m * m) / (4 * (l - 1) ** 2 - 1));
+      p[at(l, m)] = a * (x * p[at(l - 1, m)] - b * p[at(l - 2, m)]);
+    }
+    for (let l = 0; l <= LMAX; l++) for (let m = 0; m <= l; m++) {
+      const c = l > m ? Math.sqrt((2 * l + 1) / (2 * l - 1) * (l * l - m * m)) : 0, prev = l - 1 >= m ? p[at(l - 1, m)] : 0;
+      const k = (i * NPAIR + l * (l + 1) / 2 + m) * 2;
+      out[k] = p[at(l, m)]; out[k + 1] = l === 0 ? 0 : (l * x * p[at(l, m)] - c * prev) / s;
+    }
+  }
+  return out;
+}
+function radialTable(rss) {
+  const out = new Float32Array((LMAX + 1) * NR * 2);
+  for (let k = 0; k < NR; k++) {
+    const r = Math.pow(rss, (k + 0.5) / NR);
+    for (let l = 1; l <= LMAX; l++) {
+      const q = Math.pow(rss, -(2 * l + 1)), D = (l + 1) + l * q;
+      const A = ((l + 1) * Math.pow(r, -(l + 2)) + l * Math.pow(r, l - 1) * q) / D;
+      const T = -(Math.pow(r, -(l + 2)) - Math.pow(r, l - 1) * q) / D;
+      out[(k * (LMAX + 1) + l) * 2] = A; out[(k * (LMAX + 1) + l) * 2 + 1] = T;
+    }
+  }
+  return out;
+}
+function hash(sid, k) { const h = Math.sin(sid * 12.9898 + k * 78.233) * 43758.5453; return h - Math.floor(h); }
+
+let P = {}, T_ = {};      // programs, textures
+function setup() {
+  const sub = s => s.replace('__LMAX__', String(LMAX)).replace('__RSS__', FD.rss.toFixed(4));
+  P.ang = compile(VS_FULL2, sub(FS_ANG())); P.field = compile(VS_FULL2, sub(FS_FIELD()));
+  P.seed = compile(VS_FULL2, sub(FS_SEED())); P.start = compile(VS_FULL2, sub(FS_START()));
+  P.step = compile(VS_FULL2, sub(FS_STEP())); P.meta = compile(VS_FULL2, sub(FS_META()));
+  P.res = compile(VS_FULL2, sub(FS_RES())); P.cont = compile(VS_FULL2, sub(FS_CONT()));
+  P.ctrl = compile(VS_FULL2, sub(FS_CTRL())); P.lines = compile(sub(VS_LINES()), FS_LINES);
+  P.bake = compile(VS_FULL, FS_BAKE); P.comp = compile(VS_FULL, FS_COMP);
+  // static tables
+  T_.leg = makeTex(gl.RG32F, NPAIR, NT); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, NPAIR, NT, gl.RG, gl.FLOAT, legendreTable());
+  T_.rad = makeTex(gl.RG32F, LMAX + 1, NR); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, LMAX + 1, NR, gl.RG, gl.FLOAT, radialTable(FD.rss));
+  T_.coef = makeTex(gl.RG32F, LMAX + 1, LMAX + 1);
+  const sll = new Float32Array(LW * LH * 2); sll.set(FD.seeds.subarray(0, NLINE * 2));
+  T_.seedLL = makeTex(gl.RG32F, LW, LH); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, LW, LH, gl.RG, gl.FLOAT, sll);
+  // working textures
+  T_.ang = arrayTex(gl.RGBA32F, NP, NT, LMAX + 1);
+  T_.field = gl.createTexture(); gl.bindTexture(gl.TEXTURE_3D, T_.field);
+  gl.texStorage3D(gl.TEXTURE_3D, 1, gl.RGBA16F, NP, NT, NR);
+  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_WRAP_R, gl.CLAMP_TO_EDGE);
+  T_.seed = makeTex(gl.RGBA32F, LW, LH);
+  T_.tA = arrayTex(gl.RGBA32F, LW, LH, STEPS / 2); T_.tB = arrayTex(gl.RGBA32F, LW, LH, STEPS / 2);
+  T_.meta = arrayTex(gl.RGBA32F, LW, LH, RING); T_.cont = arrayTex(gl.RGBA32F, LW, LH, RING);
+  T_.res = arrayTex(gl.RGBA32F, 32 * N, Math.ceil(LW * LH / 32), RING);
+  const CH = Math.ceil(LW * LH * N / TW);
+  T_.curA = makeTex(gl.RGBA32F, TW, CH); T_.curB = makeTex(gl.RGBA32F, TW, CH); T_.CH = CH;
+  T_.active = makeTex(gl.RGBA32F, TW, Math.ceil(LW * LH / TW));
+  T_.list = makeTex(gl.R32I, TW, Math.ceil(LW * LH / TW));
+  T_.ctrlFbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, T_.ctrlFbo);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, T_.curA, 0);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, T_.curB, 0);
+  gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+  T_.fbo = gl.createFramebuffer();
+  // accumulation + static compositing terms
+  T_.acc = makeTex(floatBlend ? gl.R32F : gl.RGBA16F, W, H); T_.accFbo = makeFbo(T_.acc);
+  T_.stat = makeTex(gl.RGBA32F, W, H); const f = makeFbo(T_.stat);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.viewport(0, 0, W, H); gl.useProgram(P.bake); gl.bindVertexArray(T_.vao0); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+}
+function arrayTex(fmt, w, h, n) {
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D_ARRAY, t); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, fmt, w, h, n);
+  gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  return t;
+}
+function target(tex, layer, w, h, is3d) {        // render into one layer of an array / 3D texture
+  gl.bindFramebuffer(gl.FRAMEBUFFER, T_.fbo);
+  if (layer === null) gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+  else gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, tex, 0, layer);
+  gl.drawBuffers([gl.COLOR_ATTACHMENT0]); gl.viewport(0, 0, w, h);
+}
+const U = (p, n) => gl.getUniformLocation(p, n);
+function bind(unit, kind, tex, prog, name) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(kind, tex); gl.uniform1i(U(prog, name), unit); }
+const quad = () => gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+// ---------------------------------------------------------------- trace one day into a ring slot
+const days = new Map();     // day index -> { slot, present Uint8, closed Uint8, cont Uint8, lw Float32 }
+const slotDay = new Array(RING).fill(-1);
+function traceDay(k) {
+  const slot = ((k % RING) + RING) % RING;
+  if (slotDay[slot] >= 0) days.delete(slotDay[slot]);
+  gl.disable(gl.BLEND); gl.bindVertexArray(T_.vao0);
+  // coefficients -> texture (gc, gs by l, m)
+  const nc = FD.ncoef, v = coefFor(k), g = new Float32Array((LMAX + 1) * (LMAX + 1) * 2);
+  let q = 0;
+  for (let l = 1; l <= LMAX; l++) { g[(l * (LMAX + 1)) * 2] = v[q++]; for (let m = 1; m <= l; m++) { g[(l * (LMAX + 1) + m) * 2] = v[q++]; g[(l * (LMAX + 1) + m) * 2 + 1] = v[q++]; } }
+  gl.bindTexture(gl.TEXTURE_2D, T_.coef); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, LMAX + 1, LMAX + 1, gl.RG, gl.FLOAT, g);
+  // angular maps for each l
+  gl.useProgram(P.ang); bind(0, gl.TEXTURE_2D, T_.leg, P.ang, 'u_leg'); bind(1, gl.TEXTURE_2D, T_.coef, P.ang, 'u_coef');
+  for (let l = 1; l <= LMAX; l++) { target(T_.ang, l, NP, NT); gl.uniform1i(U(P.ang, 'u_l'), l); quad(); }
+  // 3D field grid
+  gl.useProgram(P.field); bind(0, gl.TEXTURE_2D_ARRAY, T_.ang, P.field, 'u_ang'); bind(1, gl.TEXTURE_2D, T_.rad, P.field, 'u_rad');
+  for (let r = 0; r < NR; r++) { target(T_.field, r, NP, NT); gl.uniform1i(U(P.field, 'u_k'), r); quad(); }
+  // seeds, then STEPS tracing steps (even steps in tA, odd in tB)
+  gl.useProgram(P.seed); target(T_.seed, null, LW, LH);
+  bind(0, gl.TEXTURE_3D, T_.field, P.seed, 'u_field'); bind(1, gl.TEXTURE_2D, T_.seedLL, P.seed, 'u_seedLL');
+  gl.uniform1f(U(P.seed, 'u_seedR'), FD.seedR); gl.uniform1i(U(P.seed, 'u_n'), NLINE); quad();
+  gl.useProgram(P.start); target(T_.tA, 0, LW, LH); bind(0, gl.TEXTURE_2D, T_.seed, P.start, 'u_seed'); quad();
+  gl.useProgram(P.step); bind(0, gl.TEXTURE_3D, T_.field, P.step, 'u_field'); bind(2, gl.TEXTURE_2D, T_.seed, P.step, 'u_seed');
+  for (let s = 1; s < STEPS; s++) {
+    const odd = s & 1;
+    target(odd ? T_.tB : T_.tA, s >> 1, LW, LH);
+    bind(1, gl.TEXTURE_2D_ARRAY, odd ? T_.tA : T_.tB, P.step, 'u_prev'); gl.uniform1i(U(P.step, 'u_layer'), (s - 1) >> 1);
+    quad();
+  }
+  // meta, resample, continuity with the day before
+  gl.useProgram(P.meta); target(T_.meta, slot, LW, LH);
+  bind(0, gl.TEXTURE_3D, T_.field, P.meta, 'u_field'); bind(1, gl.TEXTURE_2D_ARRAY, T_.tA, P.meta, 'u_tA'); bind(2, gl.TEXTURE_2D_ARRAY, T_.tB, P.meta, 'u_tB');
+  bind(3, gl.TEXTURE_2D, T_.seed, P.meta, 'u_seed'); gl.uniform1f(U(P.meta, 'u_bscale'), FD.bscale[k]); quad();
+  gl.useProgram(P.res); target(T_.res, slot, 32 * N, Math.ceil(LW * LH / 32));
+  bind(0, gl.TEXTURE_2D_ARRAY, T_.meta, P.res, 'u_meta'); bind(1, gl.TEXTURE_2D_ARRAY, T_.tA, P.res, 'u_tA'); bind(2, gl.TEXTURE_2D_ARRAY, T_.tB, P.res, 'u_tB');
+  gl.uniform1i(U(P.res, 'u_slot'), slot); quad();
+  const prev = days.get(k - 1);
+  gl.useProgram(P.cont); target(T_.cont, slot, LW, LH);
+  bind(0, gl.TEXTURE_2D_ARRAY, T_.meta, P.cont, 'u_meta'); bind(1, gl.TEXTURE_2D_ARRAY, T_.res, P.cont, 'u_res');
+  gl.uniform1i(U(P.cont, 'u_slot'), slot); gl.uniform1i(U(P.cont, 'u_prev'), prev ? prev.slot : -1);
+  gl.uniform1f(U(P.cont, 'u_gap'), 1); quad();
+  // read back the per-line flags (small) so the CPU knows which lines to draw
+  const meta = new Float32Array(LW * LH * 4), cont = new Float32Array(LW * LH * 4);
+  target(T_.meta, slot, LW, LH); gl.readPixels(0, 0, LW, LH, gl.RGBA, gl.FLOAT, meta);
+  target(T_.cont, slot, LW, LH); gl.readPixels(0, 0, LW, LH, gl.RGBA, gl.FLOAT, cont);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  const present = new Uint8Array(LW * LH), cflag = new Uint8Array(LW * LH);
+  for (let i = 0; i < LW * LH; i++) { present[i] = meta[4 * i + 1] % 2 >= 1 ? 1 : 0; cflag[i] = cont[4 * i] > 0.5 ? 1 : 0; }
+  slotDay[slot] = k;
+  days.set(k, { slot, present, cont: cflag, meta });
+}
+
+// ---------------------------------------------------------------- active lines for the current days
+let act = { kmin: null, n: 0, nb: 0 };
+function buildActive(kmin, kmax) {
+  const n = LW * LH, flag = new Uint8Array(n), brk = new Uint8Array(n);
+  for (let k = kmin; k <= kmax; k++) { const d = days.get(k); if (!d) continue; for (let i = 0; i < n; i++) if (d.present[i]) flag[i] = 1; }
+  for (let k = kmin + 1; k <= kmax; k++) {
+    const a = days.get(k - 1), b = days.get(k);
+    for (let i = 0; i < n; i++) if (flag[i] && !(a && b && a.present[i] && b.present[i] && b.cont[i])) brk[i] = 1;
+  }
+  const info = new Float32Array(Math.ceil(n / TW) * TW * 4), list = new Int32Array(Math.ceil(n / TW) * TW);
+  let na = 0, nb = 0;
+  for (let i = 0; i < n; i++) if (flag[i]) {
+    info[4 * na] = i; info[4 * na + 1] = hash(i, 1); info[4 * na + 2] = hash(i, 2); info[4 * na + 3] = hash(i, 3);
+    if (brk[i]) list[nb++] = na;
+    na++;
+  }
+  gl.bindTexture(gl.TEXTURE_2D, T_.active); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, TW, Math.ceil(n / TW), gl.RGBA, gl.FLOAT, info);
+  gl.bindTexture(gl.TEXTURE_2D, T_.list); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, TW, Math.ceil(n / TW), gl.RED_INTEGER, gl.INT, list);
+  act = { kmin, kmax, n: na, nb };
+}
+
+// ---------------------------------------------------------------- draw a moment (T in days since the first day)
+const lerpDay = (arr, Td) => { const i = Math.min(Math.max(Math.floor(Td), 0), arr.length - 2), f = Td - i; return arr[i] * (1 - f) + arr[i + 1] * f; };
+function rotation(L0, B0, P) {
+  // xyz -> rotate by -L0 about z -> tilt by B0 -> roll by P ; rows give h, v, depth (xo)
+  const cL = Math.cos(L0), sL = Math.sin(L0), cB = Math.cos(B0), sB = Math.sin(B0), cP = Math.cos(P), sP = Math.sin(P);
+  const xo = [cB * cL, cB * sL, sB];
+  const yp = [-sL, cL, 0];
+  const zo = [-sB * cL, -sB * sL, cB];
+  const h = [0, 1, 2].map(i => cP * yp[i] - sP * zo[i]);
+  const v = [0, 1, 2].map(i => sP * yp[i] + cP * zo[i]);
+  // mat3 is column-major: column j holds (h_j, v_j, xo_j)
+  return new Float32Array([h[0], v[0], xo[0], h[1], v[1], xo[1], h[2], v[2], xo[2]]);
+}
+
+// average of max(s,0.15)^k over randomly oriented strands, so the frame keeps its overall brightness
+function tanNorm(k) { let a = 0, n = 2000; for (let i = 0; i < n; i++) { const c = (i + 0.5) / n; const s = Math.sqrt(1 - c * c); a += Math.pow(Math.max(s, 0.15), k); } return a / n; }
+
+let tanK = 1.0, waitingYear = null;
+// ---------------------------------------------------------------- the moon sliding in front of the sun
+// loop: sun alone, the moon slides in from the west (right), totality, it slides off to the east (left)
+const SUN = 4.0, INGRESS = 9.0, TOTAL = 24.0, EGRESS = 9.0, LOOP = SUN + INGRESS + TOTAL + EGRESS;
+const PATH = 10 * Math.PI / 180;          // tilt of the moon's track (screen angle)
+let eclClock = 0, eclStart = null, eclHold = null;          // seconds into the loop; eclHold: fixed track position for tests
+function eclipseState() {
+  // signed track position in sun radii: +2.3 far right ... 0 centred ... -2.3 far left; slows into and out of totality
+  let d;
+  if (eclHold !== null) d = eclHold;
+  else {
+    const t = ((eclClock % LOOP) + LOOP) % LOOP;
+    if (t < SUN) d = 2.3;
+    else if (t < SUN + INGRESS) d = 2.3 * Math.pow(1 - (t - SUN) / INGRESS, 3);
+    else if (t < SUN + INGRESS + TOTAL) d = 0;
+    else d = -2.3 * Math.pow((t - SUN - INGRESS - TOTAL) / EGRESS, 3);
+  }
+  const mx = Math.cos(PATH) * d * R, my = -Math.sin(PATH) * d * R;
+  // fraction of the sun's disc still uncovered (moon 1 px larger than the sun)
+  const rm = 1 + 1 / R, dd = Math.hypot(mx, my) / R;
+  let cover;
+  if (dd >= 1 + rm) cover = 0; else if (dd <= rm - 1) cover = 1;
+  else {
+    const a = Math.acos((dd * dd + 1 - rm * rm) / (2 * dd)), b = Math.acos((dd * dd + rm * rm - 1) / (2 * dd * rm));
+    cover = (a + rm * rm * b - 0.5 * Math.sqrt(Math.max((-dd + 1 + rm) * (dd + 1 - rm) * (dd - 1 + rm) * (dd + 1 + rm), 0))) / Math.PI;
+  }
+  const f = Math.max(1 - cover, 0);
+  const vis = Math.exp(-f * 400);                                    // the corona only shows once the last light is gone
+  const ux = dd > 0 ? -mx / (dd * R) : 0, uy = dd > 0 ? -my / (dd * R) : 0;
+  // cusps: where the sun's edge meets the moon's edge
+  let c1x = 1e6, c1y = 1e6, c2x = 1e6, c2y = 1e6;
+  if (dd < 1 + rm && dd > rm - 1 && dd > 0) {
+    const a = (dd * dd + 1 - rm * rm) / (2 * dd), h = Math.sqrt(Math.max(1 - a * a, 0)), ex = mx / (dd * R), ey = my / (dd * R);
+    c1x = CX + (a * ex - h * ey) * R; c1y = CY + (a * ey + h * ex) * R; c2x = CX + (a * ex + h * ey) * R; c2y = CY + (a * ey - h * ex) * R;
+  }
+  const k = 1 - Math.sqrt(f);                                         // glare moves to the last sliver (diamond ring)
+  return { mx, my, vis, f, c1x, c1y, c2x, c2y, gx: CX + ux * R * k, gy: CY + uy * R * k, gr: R * (0.07 + 0.25 * Math.sqrt(f)), gs: f > 0 ? 1.0 * Math.pow(f, 0.15) : 0 };
+}
+function needDays(T) { return [Math.floor(T - 0.5) - 1, Math.floor(T + 0.5) + 2]; }
+function ensureDays(T, maxNew) {            // trace missing days in order (at most maxNew this call)
+  const [kmin, kmax] = needDays(T); let traced = 0;
+  for (let k = Math.max(kmin - 1, 0); k <= Math.min(kmax, FD.days - 1); k++) {
+    if (days.has(k)) continue;
+    if (traced >= maxNew) return false;
+    if (!coefFor(k)) { waitingYear = FD.chunks[chunkOf(k)].file.slice(5, 9); return false; }
+    traceDay(k); traced++;
+  }
+  return true;
+}
+function drawFrame(T) {
+  const [kmin, kmax] = needDays(T);
+  if (act.kmin !== kmin || act.kmax !== kmax || act.dirty) buildActive(kmin, kmax);
+  const slotOf = new Int32Array(16).fill(0);
+  for (let i = 0; i < 16; i++) { const d = days.get(kmin - 1 + i); slotOf[i] = d ? d.slot : 0; }
+  const rot = rotation(lerpDay(FD.L0, T), lerpDay(FD.B0, T), lerpDay(FD.P, T));
+  gl.disable(gl.BLEND); gl.bindVertexArray(T_.vao0);
+  // pass 1: control points (A and B) for every active line
+  gl.useProgram(P.ctrl); gl.bindFramebuffer(gl.FRAMEBUFFER, T_.ctrlFbo);
+  const rows = Math.max(1, Math.ceil(act.n * N / TW)); gl.viewport(0, 0, TW, rows);
+  bind(0, gl.TEXTURE_2D_ARRAY, T_.meta, P.ctrl, 'u_meta'); bind(1, gl.TEXTURE_2D_ARRAY, T_.res, P.ctrl, 'u_res');
+  bind(2, gl.TEXTURE_2D_ARRAY, T_.cont, P.ctrl, 'u_cont'); bind(3, gl.TEXTURE_2D, T_.active, P.ctrl, 'u_active');
+  gl.uniformMatrix3fv(U(P.ctrl, 'u_rot'), false, rot); gl.uniform1f(U(P.ctrl, 'u_T'), T);
+  gl.uniform1i(U(P.ctrl, 'u_kmin'), kmin); gl.uniform1i(U(P.ctrl, 'u_kmax'), kmax); gl.uniform1i(U(P.ctrl, 'u_nact'), act.n);
+  gl.uniform1iv(U(P.ctrl, 'u_slotOf'), slotOf);
+  quad();
+  // pass 2: strands into the float accumulator
+  gl.bindFramebuffer(gl.FRAMEBUFFER, T_.accFbo); gl.viewport(0, 0, W, H);
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.blendEquation(gl.FUNC_ADD);
+  gl.useProgram(P.lines);
+  bind(1, gl.TEXTURE_2D, T_.active, P.lines, 'u_active'); bind(2, gl.TEXTURE_2D, T_.list, P.lines, 'u_list');
+  gl.uniform1f(U(P.lines, 'u_tan'), tanK); gl.uniform1f(U(P.lines, 'u_tanNorm'), tanNorm(tanK)); gl.uniform1f(U(P.lines, 'u_dayw'), 1.0);
+  for (const [cur, useList, count] of [[T_.curA, 0, act.n], [T_.curB, 1, act.nb]]) {
+    if (!count) continue;
+    bind(0, gl.TEXTURE_2D, cur, P.lines, 'u_cur'); gl.uniform1i(U(P.lines, 'u_useList'), useList);
+    for (let c = 0; c < COPIES; c++) {
+      gl.uniform1i(U(P.lines, 'u_k'), c); gl.uniform1f(U(P.lines, 'u_spread'), 0.045 * c);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 2 * (M + 1), count * (N - 1));
+    }
+  }
+  gl.disable(gl.BLEND);
+  // pass 3: tone map + moon, limb, K-corona
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H);
+  gl.useProgram(P.comp);
+  bind(0, gl.TEXTURE_2D, T_.acc, P.comp, 'u_acc'); bind(4, gl.TEXTURE_2D, T_.stat, P.comp, 'u_static');
+  const E = eclipseState();
+  gl.uniform2f(U(P.comp, 'u_moon'), E.mx, E.my); gl.uniform1f(U(P.comp, 'u_vis'), E.vis);
+  gl.uniform4f(U(P.comp, 'u_glare'), E.gx, E.gy, E.gr, E.gs); gl.uniform4f(U(P.comp, 'u_corn'), E.c1x, E.c1y, E.c2x, E.c2y);
+  quad();
+}
+
+// ---------------------------------------------------------------- UI
+const playBtn = document.getElementById('play'), tl = document.getElementById('timeline'), spEl = document.getElementById('speed'),
+  spV = document.getElementById('speedv'), tanEl = document.getElementById('tan'), tanV = document.getElementById('tanv'),
+  dateEl = document.getElementById('date'), bufEl = document.getElementById('buf'), fpsEl = document.getElementById('fps');
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const speedOf = x => 0.25 * Math.pow(240, x / 100);
+let speed = 2.8; spEl.value = String(Math.round(100 * Math.log(speed / 0.25) / Math.log(240)));
+const showSpeed = () => { spV.textContent = speed < 10 ? speed.toFixed(1) + ' days/s' : Math.round(speed) + ' days/s'; };
+showSpeed();
+let T = 1, playing = true, last = 0, dirty = true, times = [];
+spEl.oninput = () => { speed = speedOf(+spEl.value); showSpeed(); };
+tanEl.oninput = () => { tanK = +tanEl.value; tanV.textContent = (tanK > 0 ? '+' : '') + tanK.toFixed(1); dirty = true; };
+const eclBtn = document.getElementById('eclipse');
+eclBtn.onclick = () => { eclStart = performance.now() - SUN * 1000; dirty = true; };   // restart at first contact
+playBtn.onclick = () => { playing = !playing; playBtn.textContent = playing ? 'Pause' : 'Play'; };
+tl.oninput = () => { T = +tl.value; dirty = true; };
+const pauseBtn = document.getElementById('pause'), pauseIcon = document.getElementById('pauseIcon');
+let userPaused = false;
+function setPaused(p) {
+  userPaused = p; playing = !p;
+  pauseBtn.setAttribute('aria-label', p ? 'Play the animation' : 'Pause the animation');
+  pauseIcon.setAttribute('d', p ? 'M4 2l8 5-8 5z' : 'M4 2v10M10 2v10');
+}
+pauseBtn.onclick = () => setPaused(!userPaused);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+document.addEventListener('keydown', e => { if (e.code === 'Space' && e.target === document.body) { e.preventDefault(); playBtn.click(); } });
+function dateText(T) { const d = new Date(Date.parse(FD.start + 'T12:00:00Z') + T * 864e5); return d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); }
+const TMIN = 1, TMAX = () => FD.days - 3;
+function tick(now) {
+  if (document.hidden) { last = 0; requestAnimationFrame(tick); return; }      // nothing runs in a hidden tab
+  const dt = last ? Math.min((now - last) / 1000, 0.1) : 0; last = now;
+  if (eclHold === null && eclStart !== null && !userPaused) { eclClock = (now - eclStart) / 1000; dirty = true; }
+  else if (userPaused && eclStart !== null) eclStart = now - eclClock * 1000;     // hold the moon where it is while paused
+  manageChunks(T); waitingYear = null;
+  const ready = ensureDays(T, 1);
+  if (playing && ready) { T += dt * speed; if (T > TMAX()) T = TMIN; dirty = true; }
+  if (ready && dirty) {
+    if (ensureDays(T, 1)) {
+      if (eclStart === null) eclStart = now - eclClock * 1000;      // the loop starts with the first frame
+      drawFrame(T); dirty = false; bufEl.textContent = '';
+      dateEl.textContent = dateText(T); tl.value = T;
+      times.push(now); while (times.length && now - times[0] > 1000) times.shift();
+      fpsEl.textContent = playing ? times.length + ' fps' : '';
+    }
+  } else if (!ready) bufEl.textContent = waitingYear ? 'loading ' + waitingYear + ' magnetic field...' : 'tracing field lines...';
+  requestAnimationFrame(tick);
+}
+
+(async () => {
+  try { FD = await (await fetch('meta.json')).json(); }
+  catch (e) { fail('no data'); }
+  FD.seeds = b64f32(FD.seeds);
+  LMAX = FD.lmax; NPAIR = (LMAX + 1) * (LMAX + 2) / 2;
+  T_.vao0 = gl.createVertexArray();
+  try { setup(); } catch (e) { heroEl.classList.add('static'); throw e; }
+  tl.min = TMIN; tl.max = TMAX(); tl.disabled = false; playBtn.disabled = false; eclBtn.disabled = false;
+  const qs = new URLSearchParams(location.search);
+  if (qs.has('t')) T = +qs.get('t');
+  if (qs.has('still')) { playing = false; playBtn.textContent = 'Play'; }
+  eclClock = qs.has('total') ? SUN + INGRESS : 0;
+  statusEl.textContent = '';
+  // reduced motion: hold totality, still; the visitor can press play
+  const applyReduce = () => { if (reduce.matches) { eclClock = SUN + INGRESS + 1; eclStart = null; setPaused(true); dirty = true; } };
+  applyReduce(); reduce.addEventListener('change', () => { if (reduce.matches) applyReduce(); else setPaused(false); });
+  window.__field = {
+    ready: true,
+    drawAt: (t) => { T = t; playing = false; manageChunks(t); if (!ensureDays(t, 99)) return false; drawFrame(t); return true; },
+    traceDay, days,
+    readLine: (k, line) => {          // the N resampled points of one line on day k (for checking)
+      const d = days.get(k); if (!d) return null;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, T_.fbo); gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, T_.res, 0, d.slot);
+      const out = new Float32Array(N * 4); gl.readPixels((line % 32) * N, Math.floor(line / 32), N, 1, gl.RGBA, gl.FLOAT, out);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); return Array.from(out);
+    },
+    meta: (k, line) => { const d = days.get(k); return d ? Array.from(d.meta.subarray(4 * line, 4 * line + 4)) : null; },
+    setEclipse: d => { eclHold = d; },
+    eclipse: () => eclipseState(),
+    setTan: k => { tanK = k; tanEl.value = String(k); },
+  };
+  requestAnimationFrame(tick);
+})();
+}
+</script>
