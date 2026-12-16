@@ -64,7 +64,7 @@ http.createServer((req, res) => {
   if (urlPath === "/earth") { res.writeHead(301, { Location: "/earth/" }); return res.end(); }
   if (urlPath.endsWith("/")) urlPath += "index.html";
   const file = path.normalize(path.join(ROOT, urlPath));
-  if (!file.startsWith(ROOT)) { res.writeHead(403); return res.end("Forbidden"); }
+  if (file !== ROOT && !file.startsWith(ROOT + path.sep)) { res.writeHead(403); return res.end("Forbidden"); }
   let target = file;
   try { if (fs.statSync(target).isDirectory()) target = path.join(target, "index.html"); } catch (e) {}
   fs.readFile(target, (err, data) => {
