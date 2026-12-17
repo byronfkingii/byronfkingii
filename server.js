@@ -6,7 +6,7 @@ const PORT = process.env.PORT || 10000;
 const ROOT = path.join(__dirname, "public");
 const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript",
   ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".ico": "image/x-icon", ".json": "application/json",
-  ".webp": "image/webp", ".txt": "text/plain; charset=utf-8" };
+  ".webp": "image/webp", ".txt": "text/plain; charset=utf-8", ".mp4": "video/mp4" };
 
 // The globe's daily data (yesterday's clouds, rain and snow, wind, currents, snow and sea ice) is rebuilt
 // every morning by .github/workflows/earth-daily.yml and published to the "earth-data" branch.
@@ -56,6 +56,28 @@ function send(res, body, type, maxAge) {
   res.end(body);
 }
 
+// Videos are sent in byte ranges: phones (iOS Safari in particular) will not play a video without them.
+function sendVideo(req, res, file) {
+  fs.stat(file, (err, st) => {
+    if (err || !st.isFile()) { res.writeHead(404, { "Content-Type": "text/plain" }); return res.end("Not found"); }
+    const headers = { "Content-Type": "video/mp4", "Accept-Ranges": "bytes", "Cache-Control": "public, max-age=604800" };
+    const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || "");
+    if (!m || (m[1] === "" && m[2] === "")) {
+      res.writeHead(200, { ...headers, "Content-Length": st.size });
+      return req.method === "HEAD" ? res.end() : fs.createReadStream(file).pipe(res);
+    }
+    let start, end;
+    if (m[1] === "") { start = Math.max(0, st.size - Number(m[2])); end = st.size - 1; }   // last N bytes
+    else { start = Number(m[1]); end = m[2] === "" ? st.size - 1 : Math.min(Number(m[2]), st.size - 1); }
+    if (start >= st.size || start > end) {
+      res.writeHead(416, { "Content-Range": "bytes */" + st.size }); return res.end();
+    }
+    res.writeHead(206, { ...headers, "Content-Range": `bytes ${start}-${end}/${st.size}`, "Content-Length": end - start + 1 });
+    if (req.method === "HEAD") return res.end();
+    fs.createReadStream(file, { start, end }).pipe(res);
+  });
+}
+
 http.createServer((req, res) => {
   let urlPath;
   try { urlPath = decodeURIComponent(req.url.split("?")[0]); } catch (e) { res.writeHead(400); return res.end("Bad request"); }
@@ -67,6 +89,7 @@ http.createServer((req, res) => {
   if (file !== ROOT && !file.startsWith(ROOT + path.sep)) { res.writeHead(403); return res.end("Forbidden"); }
   let target = file;
   try { if (fs.statSync(target).isDirectory()) target = path.join(target, "index.html"); } catch (e) {}
+  if (path.extname(target) === ".mp4") return sendVideo(req, res, target);
   fs.readFile(target, (err, data) => {
     if (err) { res.writeHead(404, { "Content-Type": "text/plain" }); return res.end("Not found"); }
     const ext = path.extname(target);

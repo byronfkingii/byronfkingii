@@ -77,6 +77,18 @@
       #home .intro { bottom: 104px; gap: 12px; }
       }
     #globe { border: 0; background: #000; }
+    /* Phones: the recorded eclipse, full width at the top, fading into the black sky */
+    html.phonevid #globe { height: auto; bottom: auto; aspect-ratio: 776 / 1080; object-fit: cover;
+                           -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent); mask-image: linear-gradient(to bottom, #000 82%, transparent); }
+    @media (orientation: landscape) {
+      html.phonevid #globe { width: auto; height: 100%; left: 50%; right: auto; transform: translateX(-50%); }
+    }
+    .vidpause { display: none; position: absolute; right: max(16px, 4.4vw); bottom: 40px; width: 44px; height: 44px; border-radius: 22px;
+                align-items: center; justify-content: center; border: 1px solid #4a4a4d; background: rgba(0,0,0,.35); color: #e6e6e3;
+                cursor: pointer; pointer-events: auto; padding: 0; }
+    html.phonevid .vidpause { display: inline-flex; }
+    .vidpause:hover { border-color: #e6e6e3; }
+    .vidpause:focus-visible { outline: 2px solid #e6e6e3; outline-offset: 3px; }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
     /* Footer with social links */
@@ -169,7 +181,26 @@
     </nav>
   </header>
 
-  <iframe id="globe" src="/eclipse/?embed=1" title="A total solar eclipse: the moon slides across the sun to reveal the corona, traced live from real daily magnetic field data across solar cycle 24 (2008 to 2019)."></iframe>
+  <iframe id="globe" data-src="/eclipse/?embed=1" title="A total solar eclipse: the moon slides across the sun to reveal the corona, traced live from real daily magnetic field data across solar cycle 24 (2008 to 2019)."></iframe>
+  <script>
+    // Phones get a recorded loop of the same eclipse (a video plays smoothly everywhere); computers get the live model.
+    (function () {
+      var f = document.getElementById("globe");
+      if (!matchMedia("(max-width: 760px), (pointer: coarse)").matches) { f.src = f.dataset.src; return; }
+      var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var v = document.createElement("video");
+      v.id = "globe";
+      v.muted = true; v.loop = true; v.playsInline = true;
+      v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("loop", "");
+      v.setAttribute("aria-label", f.title);
+      v.poster = still ? "/eclipse/phone-still.jpg" : "/eclipse/phone-poster.jpg";
+      v.preload = still ? "none" : "auto";
+      v.autoplay = !still;
+      v.src = "/eclipse/eclipse-phone.mp4";
+      f.replaceWith(v);
+      document.documentElement.classList.add("phonevid");
+    })();
+  </script>
 
   <section class="page" id="home" aria-label="Home">
     <div class="intro">
@@ -180,6 +211,7 @@
         <a class="btn" href="#contact">Get in touch</a>
       </div>
     </div>
+    <button class="vidpause" type="button" aria-label="Pause the animation"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2v10M10 2v10" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="currentColor"/></svg></button>
   </section>
 
   <section class="page" id="kitchen" aria-label="Kitchen">
@@ -357,6 +389,21 @@
     document.querySelector(".brand").addEventListener("click", () => show("home"));
     let globeOn = false;
 
+    // Phone video: a pause button, and no playing in the background while another page is open
+    let vidUserPaused = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const vidBtn = document.querySelector(".vidpause");
+    if (canvas.tagName === "VIDEO") {
+      const sync = () => {
+        vidBtn.setAttribute("aria-label", canvas.paused ? "Play the animation" : "Pause the animation");
+        vidBtn.querySelector("path").setAttribute("d", canvas.paused ? "M4 2l8 5-8 5z" : "M4 2v10M10 2v10");
+      };
+      vidBtn.addEventListener("click", () => {
+        vidUserPaused = !canvas.paused;
+        if (vidUserPaused) canvas.pause(); else canvas.play().catch(() => {});
+      });
+      canvas.addEventListener("play", sync); canvas.addEventListener("pause", sync); sync();
+    }
+
     const ALIAS = { projects: "models", work: "models" };      // old links keep working
     function show(name, focus) {
       name = ALIAS[name] || name;
@@ -375,6 +422,7 @@
       pages.forEach(p => p.classList.toggle("active", p.id === name));
       globeOn = name === "home";
       canvas.style.display = globeOn ? "block" : "none";
+      if (canvas.tagName === "VIDEO") { if (globeOn && !vidUserPaused) canvas.play().catch(() => {}); else if (!globeOn) canvas.pause(); }
       document.querySelector("footer.site").style.display = globeOn ? "none" : "";
       document.body.classList.toggle("space", globeOn);
       if (location.hash.slice(1) !== name) history.replaceState(null, "", name === "home" ? location.pathname : "#" + name);
