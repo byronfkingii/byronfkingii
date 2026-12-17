@@ -758,7 +758,7 @@ const playBtn = document.getElementById('play'), tl = document.getElementById('t
   dateEl = document.getElementById('date'), bufEl = document.getElementById('buf'), fpsEl = document.getElementById('fps');
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const speedOf = x => 0.25 * Math.pow(240, x / 100);
-let speed = 2.8; spEl.value = String(Math.round(100 * Math.log(speed / 0.25) / Math.log(240)));
+let speed = 1; spEl.value = String(Math.round(100 * Math.log(speed / 0.25) / Math.log(240)));
 const showSpeed = () => { spV.textContent = speed < 10 ? speed.toFixed(1) + ' days/s' : Math.round(speed) + ' days/s'; };
 showSpeed();
 let T = 1, playing = true, last = 0, dirty = true, times = [];
