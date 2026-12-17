@@ -7,6 +7,15 @@
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <title>Byron F. King II</title>
+  <script>
+    // Light or dark: the visitor's own choice if they made one here, otherwise their device setting.
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem("theme"); } catch (e) {}
+      if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -156,8 +165,45 @@
     .empty { font-family: var(--mono); font-size: 14px; color: var(--muted); border: 1px dashed rgba(230,230,227,.2);
              border-radius: 22px; padding: 28px 24px; }
 
+    /* Light / dark switch */
+    .hdr-right { display: flex; align-items: center; gap: clamp(12px, 2vw, 28px); }
+    .theme-btn { appearance: none; border: 0; background: transparent; color: #e6e6e3; width: 44px; height: 44px; padding: 0;
+                 display: inline-flex; align-items: center; justify-content: center; cursor: pointer; opacity: .78; }
+    .theme-btn:hover { opacity: 1; }
+    .theme-btn:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+    .theme-btn .sun { display: none; }
+    html[data-theme="light"] .theme-btn .moon { display: none; }
+    html[data-theme="light"] .theme-btn .sun { display: block; }
+
+    /* Light mode: white page, black ink; the home page shows the ocean currents instead of the eclipse */
+    html[data-theme="light"] {
+      color-scheme: light;
+      --space: #fff; --ground: #fff; --panel: #f6f6f5; --panel-2: #efefee;
+      --line: rgba(0, 0, 0, 0.12); --text: #0a0b0d; --muted: #5c6470; --sun: #0a0b0d;
+    }
+    html[data-theme="light"] header { background: linear-gradient(rgba(255,255,255,0.92), rgba(255,255,255,0.7)); }
+    html[data-theme="light"] .brand, html[data-theme="light"] .menu-btn, html[data-theme="light"] .theme-btn { color: #0a0b0d; }
+    html[data-theme="light"] .brand:focus-visible, html[data-theme="light"] [role="tab"]:focus-visible,
+    html[data-theme="light"] .menu-btn:focus-visible { outline-color: #0a0b0d; }
+    html[data-theme="light"] [role="tab"] { color: rgba(10, 11, 13, .72); }
+    html[data-theme="light"] [role="tab"]:hover, html[data-theme="light"] [role="tab"][aria-selected="true"] { color: #000; }
+    html[data-theme="light"] #globe { background: #fff; }
+    html[data-theme="light"] #home .kicker { color: #5c6470; }
+    html[data-theme="light"] #home h1 { color: #0a0b0d; }
+    html[data-theme="light"] #home .btn { color: #0a0b0d; border-color: #8a919a; }
+    html[data-theme="light"] #home .btn:hover { border-color: #0a0b0d; }
+    html[data-theme="light"] #home .btn.primary { background: #0a0b0d; border-color: #0a0b0d; color: #fff; }
+    html[data-theme="light"] #home .btn.primary:hover { background: #000; }
+    html[data-theme="light"] #home .btn:focus-visible { outline-color: #0a0b0d; }
+    html[data-theme="light"] .step .why { background: rgba(0,0,0,.04); }
+    html[data-theme="light"] .empty { border-color: rgba(10,11,13,.2); }
+    html[data-theme="light"] .scale button[aria-pressed="true"] { color: #fff; }
+
     @media (max-width: 760px) {
       .menu-btn { display: inline-flex; }
+      .hdr-right { gap: 4px; }
+      .menu-btn { order: 2; }
+      html[data-theme="light"] [role="tablist"] { background: rgba(255,255,255,.96); }
       [role="tablist"] { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; gap: 0;
                          padding: 4px max(24px, 4.4vw) 16px; background: rgba(0,0,0,.92); backdrop-filter: blur(8px); }
       header.open [role="tablist"] { display: flex; }
@@ -171,6 +217,7 @@
 <body>
   <header>
     <button class="brand" type="button" data-go="home">Byron F. King II</button>
+    <div class="hdr-right">
     <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="sections"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 7h16M3 15h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
     <nav role="tablist" id="sections" aria-label="Sections">
       <button role="tab" id="tab-maps" data-tab="maps" aria-controls="maps">Maps</button>
@@ -179,27 +226,42 @@
       <button role="tab" id="tab-about" data-tab="about" aria-controls="about">About</button>
       <button role="tab" id="tab-contact" data-tab="contact" aria-controls="contact">Contact</button>
     </nav>
+    <button class="theme-btn" type="button" aria-label="Switch to light mode"><svg class="moon" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M15 11.2A6.5 6.5 0 0 1 6.8 3a6.5 6.5 0 1 0 8.2 8.2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><svg class="sun" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="3.4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 1.5v2M9 14.5v2M1.5 9h2M14.5 9h2M3.7 3.7l1.4 1.4M12.9 12.9l1.4 1.4M3.7 14.3l1.4-1.4M12.9 5.1l1.4-1.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+    </div>
   </header>
 
-  <iframe id="globe" data-src="/eclipse/?embed=1" title="A total solar eclipse: the moon slides across the sun to reveal the corona, traced live from real daily magnetic field data across solar cycle 24 (2008 to 2019)."></iframe>
+  <iframe id="globe" title=""></iframe>
   <script>
-    // Phones get a recorded loop of the same eclipse (a video plays smoothly everywhere); computers get the live model.
-    (function () {
-      var f = document.getElementById("globe");
-      if (!matchMedia("(max-width: 760px), (pointer: coarse)").matches) { f.src = f.dataset.src; return; }
-      var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      var v = document.createElement("video");
-      v.id = "globe";
-      v.muted = true; v.loop = true; v.playsInline = true;
-      v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("loop", "");
-      v.setAttribute("aria-label", f.title);
-      v.poster = still ? "/eclipse/phone-still.jpg" : "/eclipse/phone-poster.jpg";
-      v.preload = still ? "none" : "auto";
-      v.autoplay = !still;
-      v.src = "/eclipse/eclipse-phone.mp4";
-      f.replaceWith(v);
-      document.documentElement.classList.add("phonevid");
-    })();
+    // The home page backdrop. Dark mode: the eclipse (phones get a recorded loop, which plays smoothly everywhere;
+    // computers get the live model). Light mode: the last month of ocean surface currents in black ink on white.
+    const ECLIPSE_TITLE = "A total solar eclipse: the moon slides across the sun to reveal the corona, traced live from real daily magnetic field data across solar cycle 24 (2008 to 2019).";
+    const CURRENTS_TITLE = "The world ocean's surface currents over the last month, drawn live as black streaks on white.";
+    function buildBackdrop(theme) {
+      const old = document.getElementById("globe");
+      const phone = matchMedia("(max-width: 760px), (pointer: coarse)").matches;
+      let el;
+      if (theme === "dark" && phone) {
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        el = document.createElement("video");
+        el.muted = true; el.loop = true; el.playsInline = true;
+        el.setAttribute("muted", ""); el.setAttribute("playsinline", ""); el.setAttribute("loop", "");
+        el.setAttribute("aria-label", ECLIPSE_TITLE);
+        el.poster = still ? "/eclipse/phone-still.jpg" : "/eclipse/phone-poster.jpg";
+        el.preload = still ? "none" : "auto";
+        el.autoplay = !still;
+        el.src = "/eclipse/eclipse-phone.mp4";
+      } else {
+        el = document.createElement("iframe");
+        el.title = theme === "light" ? CURRENTS_TITLE : ECLIPSE_TITLE;
+        el.src = theme === "light" ? "/currents/?embed=1" : "/eclipse/?embed=1";
+      }
+      el.id = "globe";
+      el.style.display = old.style.display;
+      old.replaceWith(el);
+      document.documentElement.classList.toggle("phonevid", el.tagName === "VIDEO");
+      return el;
+    }
+    buildBackdrop(document.documentElement.dataset.theme);
   </script>
 
   <section class="page" id="home" aria-label="Home">
@@ -372,14 +434,14 @@
       <li><a href="https://github.com/byronfkingii" target="_blank" rel="me noopener">GitHub</a></li>
       <li><a href="https://orcid.org/0009-0002-5278-4081" target="_blank" rel="me noopener">ORCID</a></li>
     </ul>
-    <p class="credits">Eclipse: magnetic field data from NSO/GONG · Globe data: NOAA (ETOPO 2022, GFS, GMGSI, IMS), NSIDC, HYCOM, GFZ Potsdam, NASA · full sources on <a href="/earth/" style="all: unset; cursor: pointer; text-decoration: underline">the globe</a></p>
+    <p class="credits">Eclipse: magnetic field data from NSO/GONG · Light-mode ocean currents: HYCOM · Globe data: NOAA (ETOPO 2022, GFS, GMGSI, IMS), NSIDC, HYCOM, GFZ Potsdam, NASA · full sources on <a href="/earth/" style="all: unset; cursor: pointer; text-decoration: underline">the globe</a></p>
   </footer>
 
   <script>
     // ---------- Tabs ----------
     const tabs = [...document.querySelectorAll('[role="tab"]')];
     const pages = [...document.querySelectorAll('.page')];
-    const canvas = document.getElementById("globe");
+    let canvas = document.getElementById("globe");
     const header = document.querySelector("header"), menuBtn = document.querySelector(".menu-btn");
     menuBtn.addEventListener("click", () => {
       const open = header.classList.toggle("open");
@@ -392,17 +454,38 @@
     // Phone video: a pause button, and no playing in the background while another page is open
     let vidUserPaused = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const vidBtn = document.querySelector(".vidpause");
-    if (canvas.tagName === "VIDEO") {
+    function wireVideo() {
+      if (canvas.tagName !== "VIDEO") return;
+      const v = canvas;
       const sync = () => {
-        vidBtn.setAttribute("aria-label", canvas.paused ? "Play the animation" : "Pause the animation");
-        vidBtn.querySelector("path").setAttribute("d", canvas.paused ? "M4 2l8 5-8 5z" : "M4 2v10M10 2v10");
+        vidBtn.setAttribute("aria-label", v.paused ? "Play the animation" : "Pause the animation");
+        vidBtn.querySelector("path").setAttribute("d", v.paused ? "M4 2l8 5-8 5z" : "M4 2v10M10 2v10");
       };
-      vidBtn.addEventListener("click", () => {
-        vidUserPaused = !canvas.paused;
-        if (vidUserPaused) canvas.pause(); else canvas.play().catch(() => {});
-      });
-      canvas.addEventListener("play", sync); canvas.addEventListener("pause", sync); sync();
+      v.addEventListener("play", sync); v.addEventListener("pause", sync); sync();
     }
+    vidBtn.addEventListener("click", () => {
+      if (canvas.tagName !== "VIDEO") return;
+      vidUserPaused = !canvas.paused;
+      if (vidUserPaused) canvas.pause(); else canvas.play().catch(() => {});
+    });
+    wireVideo();
+
+    // Light / dark switch: remembered on this device; until the visitor picks, the device setting decides.
+    const themeBtn = document.querySelector(".theme-btn");
+    function setTheme(t, remember) {
+      document.documentElement.dataset.theme = t;
+      if (remember) { try { localStorage.setItem("theme", t); } catch (e) {} }
+      themeBtn.setAttribute("aria-label", t === "light" ? "Switch to dark mode" : "Switch to light mode");
+      canvas = buildBackdrop(t);
+      wireVideo();
+      if (canvas.tagName === "VIDEO" && globeOn && !vidUserPaused) canvas.play().catch(() => {});
+    }
+    themeBtn.setAttribute("aria-label", document.documentElement.dataset.theme === "light" ? "Switch to dark mode" : "Switch to light mode");
+    themeBtn.addEventListener("click", () => setTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light", true));
+    matchMedia("(prefers-color-scheme: light)").addEventListener("change", e => {
+      let saved = null; try { saved = localStorage.getItem("theme"); } catch (err) {}
+      if (!saved) setTheme(e.matches ? "light" : "dark", false);
+    });
 
     const ALIAS = { projects: "models", work: "models" };      // old links keep working
     function show(name, focus) {

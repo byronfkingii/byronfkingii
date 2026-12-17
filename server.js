@@ -96,6 +96,7 @@ http.createServer((req, res) => {
     const headers = { "Content-Type": TYPES[ext] || "application/octet-stream" };
     if (target.includes(path.sep + "earth" + path.sep) && ext !== ".html") headers["Cache-Control"] = "public, max-age=604800";
     if (target.includes(path.sep + "eclipse" + path.sep) && ext !== ".html") headers["Cache-Control"] = "public, max-age=604800";
+    if (target.includes(path.sep + "currents" + path.sep) && ext !== ".html") headers["Cache-Control"] = "public, max-age=86400";
     res.writeHead(200, headers);
     res.end(data);
   });
