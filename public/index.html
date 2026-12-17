@@ -130,11 +130,12 @@
     h3 { font-family: var(--serif); font-weight: 600; font-size: 1.4rem; line-height: 1.25; margin: 0 0 .25rem; }
     .lede { color: var(--muted); max-width: 60ch; margin: 0 0 2.5rem; font-size: 18px; }
     #kitchen { --sec: var(--kitchen); }
-    #maps { --sec: var(--maps); }
-    #models, #photography { --sec: var(--projects); }
-    #notes, #research { --sec: var(--notes); }
+    #portfolio { --sec: var(--projects); }
+    #journal, #research { --sec: var(--notes); }
+    h3.group { font-size: 1.6rem; margin: 3rem 0 .25rem; scroll-margin-top: 96px; }
+    #models.group { margin-top: 0; }
+    .group-lede { color: var(--muted); margin: 0 0 1.25rem; }
     #about { --sec: var(--kitchen); }
-    #contact { --sec: var(--sun); }
     .links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
     .links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 22px;
                font: 500 14px var(--mono); color: var(--text); text-decoration: none; border: 1px solid var(--line); }
@@ -220,11 +221,9 @@
     <div class="hdr-right">
     <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="sections"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 7h16M3 15h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
     <nav role="tablist" id="sections" aria-label="Sections">
-      <button role="tab" id="tab-maps" data-tab="maps" aria-controls="maps">Maps</button>
-      <button role="tab" id="tab-models" data-tab="models" aria-controls="models">Models</button>
-      <button role="tab" id="tab-photography" data-tab="photography" aria-controls="photography">Photography</button>
+      <button role="tab" id="tab-portfolio" data-tab="portfolio" aria-controls="portfolio">Portfolio</button>
+      <button role="tab" id="tab-journal" data-tab="journal" aria-controls="journal">Journal</button>
       <button role="tab" id="tab-about" data-tab="about" aria-controls="about">About</button>
-      <button role="tab" id="tab-contact" data-tab="contact" aria-controls="contact">Contact</button>
     </nav>
     <button class="theme-btn" type="button" aria-label="Switch to light mode"><svg class="moon" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M15 11.2A6.5 6.5 0 0 1 6.8 3a6.5 6.5 0 1 0 8.2 8.2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><svg class="sun" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="3.4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 1.5v2M9 14.5v2M1.5 9h2M14.5 9h2M3.7 3.7l1.4 1.4M12.9 12.9l1.4 1.4M3.7 14.3l1.4-1.4M12.9 5.1l1.4-1.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
     </div>
@@ -269,7 +268,7 @@
       <p class="kicker">Geographer</p>
       <h1>Byron F. King II</h1>
       <div class="actions">
-        <a class="btn primary" href="#models">See my models</a>
+        <a class="btn primary" href="#portfolio">See my work</a>
         <a class="btn" href="#contact">Get in touch</a>
       </div>
     </div>
@@ -314,24 +313,23 @@
     </div>
   </section>
 
-  <section class="page" id="maps" role="tabpanel" aria-labelledby="tab-maps">
+  <section class="page" id="portfolio" role="tabpanel" aria-labelledby="tab-portfolio">
     <div class="wrap">
-      <p class="eyebrow">Maps</p>
-      <h2>GIS work</h2>
-      <p class="lede">Maps and spatial analysis: where things are, and why they're there.</p>
-      <div class="empty">First map coming soon.</div>
-    </div>
-  </section>
+      <p class="eyebrow">Portfolio</p>
+      <h2>Portfolio</h2>
+      <p class="lede">Models, maps and photographs: finished work, with the data behind each piece credited on its page.</p>
 
-  <section class="page" id="models" role="tabpanel" aria-labelledby="tab-models">
-    <div class="wrap">
-      <p class="eyebrow">Models</p>
-      <h2>Models</h2>
-      <p class="lede">Interactive models of real and mathematical systems.</p>
+      <h3 class="group" id="models">Models</h3>
+      <p class="group-lede">Interactive models of real and mathematical systems.</p>
       <article class="card">
         <h3><a href="/" style="color: inherit">Total eclipse</a></h3>
         <p class="meta">WebGL · NSO/GONG data · 2008–2019</p>
-        <p>The sun's corona across solar cycle 24, traced live in your browser from daily magnetic maps as the moon crosses the sun. It's the home page.</p>
+        <p>The sun's corona across solar cycle 24, traced live in your browser from daily magnetic maps as the moon crosses the sun. It's the home page in dark mode.</p>
+      </article>
+      <article class="card">
+        <h3><a href="/currents/" style="color: inherit">Ocean currents in ink</a></h3>
+        <p class="meta">Canvas · HYCOM · 14 Nov – 13 Dec 2026</p>
+        <p>A month of the world ocean's surface currents drawn as black streaks on white. It's the home page in light mode.</p>
       </article>
       <article class="card">
         <h3><a href="/earth/" style="color: inherit">Earth in layers</a></h3>
@@ -353,13 +351,12 @@
         <p class="meta">TypeScript · Vite · 3D-to-SVG</p>
         <p>A posable 3D mannequin that turns freely and produces sketch-style line art from any angle.</p>
       </article>
-    </div>
-  </section>
 
-  <section class="page" id="photography" role="tabpanel" aria-labelledby="tab-photography">
-    <div class="wrap">
-      <p class="eyebrow">Photography</p>
-      <h2>Photography</h2>
+      <h3 class="group" id="maps">Maps</h3>
+      <p class="group-lede">Maps and spatial analysis: where things are, and why they're there.</p>
+      <div class="empty">First map coming soon.</div>
+
+      <h3 class="group" id="photography">Photography</h3>
       <div class="empty">First photos coming soon.</div>
     </div>
   </section>
@@ -384,19 +381,10 @@
       <ul class="links" aria-label="Research profile" style="margin: 0 0 1.5rem">
         <li><a href="https://orcid.org/0009-0002-5278-4081" target="_blank" rel="me noopener">ORCID</a></li>
       </ul>
-      <p style="margin: 0; color: var(--muted)">More: <a href="#kitchen" style="color: var(--text)">the kitchen</a> · <a href="#notes" style="color: var(--text)">notes</a> · <a href="/earth/" style="color: var(--text)">the globe</a></p>
+      <p style="margin: 0; color: var(--muted)">More: <a href="#kitchen" style="color: var(--text)">the kitchen</a> · <a href="#journal" style="color: var(--text)">the journal</a> · <a href="/earth/" style="color: var(--text)">the globe</a></p>
 
-      <h3 style="margin-top: 3rem">About the eclipse</h3>
-      <p style="margin: .5rem 0 0; color: var(--muted); max-width: 60ch">The corona on the home page is a model, not a photograph. Each day from December 2008 to December 2019 (all of solar cycle 24) starts from a real map of the Sun's surface magnetic field. Your browser rebuilds the field above the surface with a potential-field source-surface model and traces its field lines live as the moon crosses the sun.</p>
-      <p style="margin: .75rem 0 0; color: var(--muted); max-width: 60ch">Magnetic field data: National Solar Observatory, Global Oscillation Network Group (NSO/GONG). Sun orientation: SunPy.</p>
-    </div>
-  </section>
-
-  <section class="page" id="contact" role="tabpanel" aria-labelledby="tab-contact">
-    <div class="wrap">
-      <p class="eyebrow">Contact</p>
-      <h2>Get in touch</h2>
-      <p class="lede">@byronfkingii everywhere. Message me on any of these.</p>
+      <h3 class="group" id="contact">Get in touch</h3>
+      <p class="group-lede">@byronfkingii everywhere. Message me on any of these.</p>
       <ul class="links" aria-label="Social accounts">
         <li><a href="https://www.instagram.com/byronfkingii/" target="_blank" rel="me noopener">Instagram</a></li>
         <li><a href="https://bsky.app/profile/byronfkingii.bsky.social" target="_blank" rel="me noopener">Bluesky</a></li>
@@ -407,15 +395,19 @@
         <li><a href="https://discord.com/app" data-copy="byronfkingii" target="_blank" rel="me noopener" title="Copy my Discord username">Discord</a></li>
         <li><a href="https://github.com/byronfkingii" target="_blank" rel="me noopener">GitHub</a></li>
       </ul>
+
+      <h3 style="margin-top: 3rem">About the eclipse</h3>
+      <p style="margin: .5rem 0 0; color: var(--muted); max-width: 60ch">The corona on the home page is a model, not a photograph. Each day from December 2008 to December 2019 (all of solar cycle 24) starts from a real map of the Sun's surface magnetic field. Your browser rebuilds the field above the surface with a potential-field source-surface model and traces its field lines live as the moon crosses the sun.</p>
+      <p style="margin: .75rem 0 0; color: var(--muted); max-width: 60ch">Magnetic field data: National Solar Observatory, Global Oscillation Network Group (NSO/GONG). Sun orientation: SunPy.</p>
     </div>
   </section>
 
-  <section class="page" id="notes" aria-label="Notes">
+  <section class="page" id="journal" role="tabpanel" aria-labelledby="tab-journal">
     <div class="wrap">
-      <p class="eyebrow">Notes</p>
-      <h2>Notes</h2>
+      <p class="eyebrow">Journal</p>
+      <h2>Journal</h2>
       <p class="lede">Shorter thoughts on math, language, philosophy and whatever else I'm reading about.</p>
-      <div class="empty">First note coming soon.</div>
+      <div class="empty">First entry coming soon.</div>
     </div>
   </section>
 
@@ -487,8 +479,11 @@
       if (!saved) setTheme(e.matches ? "light" : "dark", false);
     });
 
-    const ALIAS = { projects: "models", work: "models" };      // old links keep working
+    // Old links keep working: each lands on the page that now holds it, scrolled to its part.
+    const ALIAS = { projects: "portfolio", work: "portfolio", models: "portfolio", maps: "portfolio", photography: "portfolio",
+                    notes: "journal", contact: "about" };
     function show(name, focus) {
+      const part = ALIAS[name] ? name : null;
       name = ALIAS[name] || name;
       if (!pages.some(p => p.id === name)) name = "home";
       const menuWasOpen = header.classList.contains("open");
@@ -508,8 +503,9 @@
       if (canvas.tagName === "VIDEO") { if (globeOn && !vidUserPaused) canvas.play().catch(() => {}); else if (!globeOn) canvas.pause(); }
       document.querySelector("footer.site").style.display = globeOn ? "none" : "";
       document.body.classList.toggle("space", globeOn);
-      if (location.hash.slice(1) !== name) history.replaceState(null, "", name === "home" ? location.pathname : "#" + name);
-      window.scrollTo(0, 0);
+      if (!part && location.hash.slice(1) !== name) history.replaceState(null, "", name === "home" ? location.pathname : "#" + name);
+      const target = part && document.getElementById(part);
+      if (target && target.closest(".page")) target.scrollIntoView(); else window.scrollTo(0, 0);
     }
 
     tabs.forEach((t, i) => {
