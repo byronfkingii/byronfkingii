@@ -664,7 +664,7 @@ function tanNorm(k) { let a = 0, n = 2000; for (let i = 0; i < n; i++) { const c
 let tanK = 1.0, waitingYear = null;
 // ---------------------------------------------------------------- the moon sliding in front of the sun
 // loop: sun alone, the moon slides in from the west (right), totality, it slides off to the east (left)
-const SUN = 0.5, INGRESS = 2.5, TOTAL = 24.0, EGRESS = 9.0, LOOP = SUN + INGRESS + TOTAL + EGRESS;
+const SUN = 4.0, INGRESS = 9.0, TOTAL = 24.0, EGRESS = 9.0, LOOP = SUN + INGRESS + TOTAL + EGRESS;
 const PATH = 10 * Math.PI / 180;          // tilt of the moon's track (screen angle)
 let eclClock = 0, eclStart = null, eclHold = null;          // seconds into the loop; eclHold: fixed track position for tests
 function eclipseState() {
